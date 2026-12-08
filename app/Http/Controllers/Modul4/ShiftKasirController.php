@@ -5,15 +5,52 @@ namespace App\Http\Controllers\Modul4;
 use App\Http\Controllers\Controller;
 use App\Models\LogAktivitas;
 use App\Models\ShiftKasir;
+use App\Models\Cabang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class ShiftKasirController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('modul4.shift.index');
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:buka,tutup'],
+            'tanggal' => ['nullable', 'date_format:Y-m-d'],
+            'cabang_id' => ['nullable', 'integer', 'exists:cabang,id'],
+        ]);
+
+        $user = Auth::user();
+        $query = ShiftKasir::with(['kasir', 'cabang']);
+
+        if ($user->role === 'kasir') {
+            $query->where('cabang_id', $user->cabang_id)
+                ->where('kasir_id', $user->id);
+        } elseif (!empty($validated['cabang_id'])) {
+            $query->where('cabang_id', $validated['cabang_id']);
+        }
+
+        if (!empty($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
+        if (!empty($validated['tanggal'])) {
+            $query->whereDate('waktu_buka', $validated['tanggal']);
+        }
+
+        $shifts = $query->latest('waktu_buka')->paginate(20)->withQueryString();
+        $activeShift = null;
+
+        if ($user->role === 'kasir') {
+            $activeShift = ShiftKasir::where('cabang_id', $user->cabang_id)
+                ->where('kasir_id', $user->id)
+                ->where('status', 'buka')
+                ->latest('waktu_buka')
+                ->first();
+        }
+
+        $cabangs = $user->role === 'owner' ? Cabang::where('aktif', true)->orderBy('nama_cabang')->get() : collect();
+
+        return view('modul4.shift.index', compact('shifts', 'activeShift', 'cabangs'));
     }
 
     public function create()
