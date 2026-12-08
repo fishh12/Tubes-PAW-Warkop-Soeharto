@@ -25,7 +25,9 @@ Route::middleware(['auth', 'role:owner,dapur_barista'])->prefix('stok')->name('s
 
     Route::get('/bahan-baku', [BahanBakuController::class, 'index'])->name('bahan-baku.index');
     Route::get('/bahan-baku/create', [BahanBakuController::class, 'create'])->name('bahan-baku.create');
+    Route::post('/bahan-baku', [BahanBakuController::class, 'store'])->name('bahan-baku.store');
     Route::get('/bahan-baku/{bahan_baku}/edit', [BahanBakuController::class, 'edit'])->name('bahan-baku.edit');
+    Route::put('/bahan-baku/{bahan_baku}', [BahanBakuController::class, 'update'])->name('bahan-baku.update');
 
     Route::get('/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
     Route::get('/mutasi/create', [MutasiStokController::class, 'create'])->name('mutasi.create');
