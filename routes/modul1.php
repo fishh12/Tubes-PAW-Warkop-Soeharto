@@ -1,9 +1,21 @@
 <?php
 
+use App\Http\Controllers\Owner\CabangController;
+use App\Models\Cabang;
+use App\Models\Meja;
+use App\Models\Menu;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/dashboard', function () {
-        return 'Dashboard Owner Warkop Soeharto';
+        return view('owner.dashboard', [
+            'totalCabang' => Cabang::count(),
+            'totalStaf' => User::where('role', '!=', 'owner')->count(),
+            'totalMeja' => Meja::count(),
+            'totalMenu' => Menu::count(),
+        ]);
     })->name('dashboard');
+
+    Route::resource('cabang', CabangController::class)->except(['show']);
 });
