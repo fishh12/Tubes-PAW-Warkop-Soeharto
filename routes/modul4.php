@@ -19,7 +19,9 @@ Route::middleware(['auth', 'role:kasir,owner'])->prefix('shift')->name('shift.')
 Route::middleware(['auth', 'role:owner,dapur_barista'])->prefix('stok')->name('stok.')->group(function () {
     Route::get('/supplier', [SupplierController::class, 'index'])->name('supplier.index');
     Route::get('/supplier/create', [SupplierController::class, 'create'])->name('supplier.create');
+    Route::post('/supplier', [SupplierController::class, 'store'])->name('supplier.store');
     Route::get('/supplier/{supplier}/edit', [SupplierController::class, 'edit'])->name('supplier.edit');
+    Route::put('/supplier/{supplier}', [SupplierController::class, 'update'])->name('supplier.update');
 
     Route::get('/bahan-baku', [BahanBakuController::class, 'index'])->name('bahan-baku.index');
     Route::get('/bahan-baku/create', [BahanBakuController::class, 'create'])->name('bahan-baku.create');
