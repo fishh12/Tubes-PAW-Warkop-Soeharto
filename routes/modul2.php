@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Kasir\AkunPembayaranController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/order/{kode_qr}', function (string $kode_qr) {
@@ -8,6 +9,8 @@ Route::get('/order/{kode_qr}', function (string $kode_qr) {
 
 Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/dashboard', function () {
-        return 'Dashboard Kasir Warkop Soeharto';
+        return view('layouts.kasir');
     })->name('dashboard');
+
+    Route::resource('akun-pembayaran', AkunPembayaranController::class)->except(['show']);
 });
