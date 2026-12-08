@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'role:kasir,owner'])->prefix('shift')->name('shift.')->group(function () {
     Route::get('/', [ShiftKasirController::class, 'index'])->name('index');
     Route::get('/create', [ShiftKasirController::class, 'create'])->name('create');
+    Route::post('/', [ShiftKasirController::class, 'store'])->name('store');
     Route::get('/{shift}', [ShiftKasirController::class, 'show'])->name('show');
 });
 
