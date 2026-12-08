@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Owner\CabangController;
 use App\Http\Controllers\Owner\KategoriMenuController;
+use App\Http\Controllers\Owner\MejaController;
 use App\Http\Controllers\Owner\MenuController;
 use App\Http\Controllers\Owner\UserController;
 use App\Models\Cabang;
@@ -24,4 +25,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::resource('kategori-menu', KategoriMenuController::class)->except(['show']);
     Route::resource('menu', MenuController::class)->except(['show']);
     Route::resource('users', UserController::class)->except(['show']);
+    Route::resource('meja', MejaController::class)->except(['show']);
+    Route::get('meja/{meja}/qr', [MejaController::class, 'qr'])->name('meja.qr');
+    Route::get('meja/{meja}/qr/download', [MejaController::class, 'downloadQr'])->name('meja.qr.download');
 });
