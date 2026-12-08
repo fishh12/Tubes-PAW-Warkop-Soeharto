@@ -31,6 +31,7 @@ Route::middleware(['auth', 'role:owner,dapur_barista'])->prefix('stok')->name('s
 
     Route::get('/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
     Route::get('/mutasi/create', [MutasiStokController::class, 'create'])->name('mutasi.create');
+    Route::post('/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
 });
 
 Route::middleware(['auth', 'role:owner'])->prefix('laporan')->name('laporan.')->group(function () {
