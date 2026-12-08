@@ -3,6 +3,7 @@
 use App\Http\Controllers\Owner\CabangController;
 use App\Http\Controllers\Owner\KategoriMenuController;
 use App\Http\Controllers\Owner\MenuController;
+use App\Http\Controllers\Owner\UserController;
 use App\Models\Cabang;
 use App\Models\Meja;
 use App\Models\Menu;
@@ -22,4 +23,5 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::resource('cabang', CabangController::class)->except(['show']);
     Route::resource('kategori-menu', KategoriMenuController::class)->except(['show']);
     Route::resource('menu', MenuController::class)->except(['show']);
+    Route::resource('users', UserController::class)->except(['show']);
 });
