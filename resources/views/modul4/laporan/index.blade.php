@@ -2,6 +2,10 @@
 @section('title', 'Dashboard dan Laporan')
 @section('content')
 <h1>Dashboard dan Laporan Penjualan</h1>
+<p>
+    <a href="{{ route('laporan.export.pdf', request()->query()) }}">Ekspor PDF</a> |
+    <a href="{{ route('laporan.export.xlsx', request()->query()) }}">Ekspor XLSX</a>
+</p>
 
 <form method="GET" action="{{ route('laporan.index') }}">
     <p>

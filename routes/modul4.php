@@ -37,5 +37,7 @@ Route::middleware(['auth', 'role:owner,dapur_barista'])->prefix('stok')->name('s
 
 Route::middleware(['auth', 'role:owner'])->prefix('laporan')->name('laporan.')->group(function () {
     Route::get('/', [LaporanController::class, 'index'])->name('index');
+    Route::get('/export-pdf', [LaporanController::class, 'exportPdf'])->name('export.pdf');
+    Route::get('/export-xlsx', [LaporanController::class, 'exportXlsx'])->name('export.xlsx');
     Route::get('/audit', [AuditAktivitasController::class, 'index'])->name('audit.index');
 });

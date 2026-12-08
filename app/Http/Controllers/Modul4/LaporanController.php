@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Cabang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class LaporanController extends Controller
 {
@@ -107,5 +109,145 @@ class LaporanController extends Controller
             'payments', 'laporanHarian', 'laporanBulanan', 'jamRamai',
             'menuTerlaris', 'stokMenipis', 'transaksi', 'cabangs', 'periode', 'from', 'to'
         ));
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $validated = $request->validate([
+            'periode' => ['nullable', 'in:hari_ini,tujuh_hari,bulan_ini,rentang'],
+            'dari' => ['nullable', 'date_format:Y-m-d'],
+            'sampai' => ['nullable', 'date_format:Y-m-d'],
+            'cabang_id' => ['nullable', 'integer', 'exists:cabang,id'],
+        ]);
+
+        $periode = $validated['periode'] ?? 'hari_ini';
+        $today = now()->toDateString();
+        $from = $today;
+        $to = $today;
+
+        if ($periode === 'tujuh_hari') {
+            $from = now()->subDays(6)->toDateString();
+        } elseif ($periode === 'bulan_ini') {
+            $from = now()->startOfMonth()->toDateString();
+        } elseif ($periode === 'rentang') {
+            $from = $validated['dari'] ?? $today;
+            $to = $validated['sampai'] ?? $today;
+            if ($from > $to) {
+                [$from, $to] = [$to, $from];
+            }
+        }
+
+        $transaksi = DB::table('pembayaran as pb')
+            ->join('pesanan as p', 'p.id', '=', 'pb.pesanan_id')
+            ->join('users as u', 'u.id', '=', 'pb.kasir_id')
+            ->where('pb.status', 'terverifikasi')
+            ->whereBetween('pb.waktu_bayar', [$from . ' 00:00:00', $to . ' 23:59:59'])
+            ->when(!empty($validated['cabang_id']), fn ($q) => $q->where('p.cabang_id', $validated['cabang_id']))
+            ->select('p.no_pesanan', 'pb.waktu_bayar', 'pb.metode', 'pb.nominal_tagihan', 'u.nama as kasir')
+            ->orderByDesc('pb.waktu_bayar')
+            ->get();
+
+        $ringkasan = DB::table('pembayaran as pb')
+            ->join('pesanan as p', 'p.id', '=', 'pb.pesanan_id')
+            ->where('pb.status', 'terverifikasi')
+            ->whereBetween('pb.waktu_bayar', [$from . ' 00:00:00', $to . ' 23:59:59'])
+            ->when(!empty($validated['cabang_id']), fn ($q) => $q->where('p.cabang_id', $validated['cabang_id']))
+            ->selectRaw('COALESCE(SUM(pb.nominal_tagihan), 0) as omzet')
+            ->selectRaw("COALESCE(SUM(CASE WHEN pb.metode = 'tunai' THEN pb.nominal_tagihan ELSE 0 END), 0) as total_tunai")
+            ->selectRaw("COALESCE(SUM(CASE WHEN pb.metode = 'qris_statis' THEN pb.nominal_tagihan ELSE 0 END), 0) as total_qris")
+            ->first();
+
+        $pdf = app('dompdf.wrapper')->loadView('modul4.laporan.pdf', compact('transaksi', 'ringkasan', 'from', 'to'));
+
+        return $pdf->download('laporan-warkop-' . $from . '-sd-' . $to . '.pdf');
+    }
+
+    public function exportXlsx(Request $request)
+    {
+        $validated = $request->validate([
+            'periode' => ['nullable', 'in:hari_ini,tujuh_hari,bulan_ini,rentang'],
+            'dari' => ['nullable', 'date_format:Y-m-d'],
+            'sampai' => ['nullable', 'date_format:Y-m-d'],
+            'cabang_id' => ['nullable', 'integer', 'exists:cabang,id'],
+        ]);
+
+        $periode = $validated['periode'] ?? 'hari_ini';
+        $today = now()->toDateString();
+        $from = $today;
+        $to = $today;
+
+        if ($periode === 'tujuh_hari') {
+            $from = now()->subDays(6)->toDateString();
+        } elseif ($periode === 'bulan_ini') {
+            $from = now()->startOfMonth()->toDateString();
+        } elseif ($periode === 'rentang') {
+            $from = $validated['dari'] ?? $today;
+            $to = $validated['sampai'] ?? $today;
+            if ($from > $to) {
+                [$from, $to] = [$to, $from];
+            }
+        }
+
+        $transaksi = DB::table('pembayaran as pb')
+            ->join('pesanan as p', 'p.id', '=', 'pb.pesanan_id')
+            ->join('users as u', 'u.id', '=', 'pb.kasir_id')
+            ->where('pb.status', 'terverifikasi')
+            ->whereBetween('pb.waktu_bayar', [$from . ' 00:00:00', $to . ' 23:59:59'])
+            ->when(!empty($validated['cabang_id']), fn ($q) => $q->where('p.cabang_id', $validated['cabang_id']))
+            ->select('p.no_pesanan', 'pb.waktu_bayar', 'pb.metode', 'pb.nominal_tagihan', 'u.nama as kasir')
+            ->orderByDesc('pb.waktu_bayar')
+            ->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Laporan Penjualan');
+        $sheet->fromArray([
+            ['Laporan Penjualan Warkop Soeharto'],
+            ['Periode', $from . ' sampai ' . $to],
+            [],
+            ['No. pesanan', 'Waktu bayar', 'Metode', 'Nominal', 'Kasir'],
+        ], null, 'A1');
+
+        $rowNumber = 5;
+        foreach ($transaksi as $row) {
+            $values = [
+                $this->safeSpreadsheetText($row->no_pesanan),
+                $row->waktu_bayar,
+                $this->safeSpreadsheetText($row->metode),
+                (float) $row->nominal_tagihan,
+                $this->safeSpreadsheetText($row->kasir),
+            ];
+            $sheet->fromArray($values, null, 'A' . $rowNumber);
+            $rowNumber++;
+        }
+
+        foreach (range('A', 'E') as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'warkop-xlsx-');
+        $writer = new Xlsx($spreadsheet);
+        $writer->save($temporaryFile);
+        $spreadsheet->disconnectWorksheets();
+
+        return response()->download(
+            $temporaryFile,
+            'laporan-warkop-' . $from . '-sd-' . $to . '.xlsx',
+            [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="laporan-warkop-' . $from . '-sd-' . $to . '.xlsx"',
+            ]
+        )->deleteFileAfterSend(true);
+    }
+
+    private function safeSpreadsheetText(?string $value): string
+    {
+        $value = (string) $value;
+
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }
