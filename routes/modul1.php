@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Owner\CabangController;
+use App\Http\Controllers\Owner\KategoriMenuController;
 use App\Models\Cabang;
 use App\Models\Meja;
 use App\Models\Menu;
@@ -18,4 +19,5 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     })->name('dashboard');
 
     Route::resource('cabang', CabangController::class)->except(['show']);
+    Route::resource('kategori-menu', KategoriMenuController::class)->except(['show']);
 });
