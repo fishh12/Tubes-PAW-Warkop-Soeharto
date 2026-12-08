@@ -158,4 +158,52 @@ class ShiftKasirController extends Controller
 
         return view('modul4.shift.show', ['shiftData' => $shiftData]);
     }
+
+    public function close(Request $request, int $shift)
+    {
+        $user = Auth::user();
+
+        if ($user->role !== 'kasir' || !$user->cabang_id) {
+            abort(403, 'Hanya kasir yang dapat menutup shift.');
+        }
+
+        $validated = $request->validate([
+            'kas_tunai_fisik' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $shiftData = ShiftKasir::whereKey($shift)
+            ->where('cabang_id', $user->cabang_id)
+            ->where('kasir_id', $user->id)
+            ->first();
+
+        if (!$shiftData) {
+            abort(404, 'Shift tidak ditemukan pada cabang atau pengguna Anda.');
+        }
+
+        if ($shiftData->status !== 'buka') {
+            return back()->withErrors(['shift' => 'Shift sudah ditutup dan tidak dapat ditutup ulang.']);
+        }
+
+        try {
+            DB::statement(
+                'CALL sp_tutup_shift(?, ?, ?) ',
+                [(int) $shiftData->id, $validated['kas_tunai_fisik'], $validated['catatan'] ?? null]
+            );
+        } catch (\Illuminate\Database\QueryException $exception) {
+            $message = $exception->errorInfo[2] ?? 'Penutupan shift gagal.';
+
+            if (str_contains($message, 'sudah ditutup')) {
+                $message = 'Shift sudah ditutup dan tidak dapat ditutup ulang.';
+            }
+
+            return back()->withInput()->withErrors(['shift' => $message]);
+        }
+
+        $shiftData = ShiftKasir::findOrFail($shiftData->id);
+
+        return redirect()
+            ->route('shift.show', $shiftData->id)
+            ->with('success', 'Shift berhasil ditutup. Selisih kas: Rp ' . number_format((float) $shiftData->selisih_kas, 2, ',', '.'));
+    }
 }

@@ -54,5 +54,24 @@
     </tbody>
 </table>
 
+@if(auth()->user()->role === 'kasir' && $shiftData->status === 'buka' && $shiftData->kasir_id === auth()->id())
+    <h2>Tutup Shift</h2>
+    <form method="POST" action="{{ route('shift.close', $shiftData->id) }}">
+        @csrf
+
+        <p>
+            <label for="kas_tunai_fisik">Kas tunai fisik (Rp)</label><br>
+            <input id="kas_tunai_fisik" name="kas_tunai_fisik" type="number" min="0" step="0.01" value="{{ old('kas_tunai_fisik', '0.00') }}" required>
+        </p>
+
+        <p>
+            <label for="catatan_tutup">Catatan penutupan</label><br>
+            <textarea id="catatan_tutup" name="catatan" maxlength="500">{{ old('catatan') }}</textarea>
+        </p>
+
+        <button type="submit">Tutup Shift</button>
+    </form>
+@endif
+
 <p><a href="{{ route('shift.index') }}">Kembali ke riwayat shift</a></p>
 @endsection

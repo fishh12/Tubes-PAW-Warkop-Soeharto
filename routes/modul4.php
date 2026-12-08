@@ -13,6 +13,7 @@ Route::middleware(['auth', 'role:kasir,owner'])->prefix('shift')->name('shift.')
     Route::get('/create', [ShiftKasirController::class, 'create'])->name('create');
     Route::post('/', [ShiftKasirController::class, 'store'])->name('store');
     Route::get('/{shift}', [ShiftKasirController::class, 'show'])->name('show');
+    Route::post('/{shift}/close', [ShiftKasirController::class, 'close'])->name('close');
 });
 
 Route::middleware(['auth', 'role:owner,dapur_barista'])->prefix('stok')->name('stok.')->group(function () {
