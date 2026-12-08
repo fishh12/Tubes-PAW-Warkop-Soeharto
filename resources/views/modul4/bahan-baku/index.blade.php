@@ -4,7 +4,10 @@
 <h1>Bahan Baku</h1>
 
 <p>Total: {{ $summary['total'] }} | Menipis: {{ $summary['menipis'] }} | Habis: {{ $summary['habis'] }}</p>
-<p><a href="{{ route('stok.bahan-baku.create') }}">Tambah Bahan Baku</a></p>
+<p>
+    <a href="{{ route('stok.bahan-baku.create') }}">Tambah Bahan Baku</a> |
+    <a href="{{ route('stok.bahan-baku.monitoring') }}">Monitoring Stok</a>
+</p>
 
 <form method="GET" action="{{ route('stok.bahan-baku.index') }}">
     @if(auth()->user()->role === 'owner')

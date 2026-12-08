@@ -204,4 +204,37 @@ class BahanBakuController extends Controller
 
         return redirect()->route('stok.bahan-baku.index')->with('success', 'Bahan baku berhasil diperbarui.');
     }
+
+    public function monitoring(Request $request)
+    {
+        $validated = $request->validate([
+            'cabang_id' => ['nullable', 'integer', 'exists:cabang,id'],
+        ]);
+
+        $user = Auth::user();
+        $query = DB::table('v_stok_menipis');
+
+        if ($user->role === 'dapur_barista') {
+            $query->where('cabang_id', $user->cabang_id);
+        } elseif (!empty($validated['cabang_id'])) {
+            $query->where('cabang_id', $validated['cabang_id']);
+        }
+
+        $stokMenipis = $query->orderBy('nama_bahan')->get();
+        $baseQuery = $this->queryForUser($user);
+        if ($user->role === 'owner' && !empty($validated['cabang_id'])) {
+            $baseQuery->where('cabang_id', $validated['cabang_id']);
+        }
+
+        $summary = [
+            'total' => (clone $baseQuery)->count(),
+            'aman' => (clone $baseQuery)->whereColumn('stok', '>', 'batas_minimum')->count(),
+            'menipis' => (clone $baseQuery)->where('stok', '>', 0)->whereColumn('stok', '<=', 'batas_minimum')->count(),
+            'habis' => (clone $baseQuery)->where('stok', 0)->count(),
+        ];
+
+        $cabangs = $user->role === 'owner' ? Cabang::where('aktif', true)->orderBy('nama_cabang')->get() : collect();
+
+        return view('modul4.bahan-baku.monitoring', compact('stokMenipis', 'summary', 'cabangs'));
+    }
 }
