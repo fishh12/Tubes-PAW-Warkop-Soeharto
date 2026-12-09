@@ -17,6 +17,9 @@
                     <a href="{{ route('kasir.akun-pembayaran.index') }}">Akun QRIS</a>
                 </li>
                 <li>
+                    <a href="{{ route('shift.index') }}">Shift Kasir</a>
+                </li>
+                <li>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit">Logout ({{ Auth::user()->nama }})</button>
@@ -30,6 +33,12 @@
         @if (session('success'))
             <div role="alert">
                 {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div role="alert">
+                {{ session('error') }}
             </div>
         @endif
 
