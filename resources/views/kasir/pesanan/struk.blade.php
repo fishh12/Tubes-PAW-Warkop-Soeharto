@@ -3,6 +3,9 @@
 @section('title', 'Struk Pembayaran ' . $pesanan->no_pesanan)
 
 @section('content')
+@php
+    $pembayaran = $pesanan->pembayaran->firstWhere('status', 'terverifikasi') ?? $pesanan->pembayaran->first();
+@endphp
 <section>
     <div>
         <a href="{{ route('kasir.dashboard') }}">&larr; Kembali ke Dashboard POS</a> |
@@ -24,10 +27,10 @@
             <dd>{{ $pesanan->no_pesanan }}</dd>
 
             <dt>Waktu Bayar</dt>
-            <dd>{{ $pesanan->pembayaran->waktu_bayar }}</dd>
+            <dd>{{ $pembayaran?->waktu_bayar }}</dd>
 
             <dt>Kasir</dt>
-            <dd>{{ $pesanan->pembayaran->kasir->nama ?? '-' }}</dd>
+            <dd>{{ $pembayaran?->kasir->nama ?? '-' }}</dd>
 
             <dt>Pelanggan</dt>
             <dd>{{ $pesanan->nama_pelanggan }}</dd>
@@ -66,26 +69,26 @@
             <tfoot>
                 <tr>
                     <th colspan="3">Total Tagihan</th>
-                    <th>Rp {{ number_format($pesanan->pembayaran->jumlah_tagihan, 0, ',', '.') }}</th>
+                    <th>Rp {{ number_format($pembayaran?->jumlah_tagihan, 0, ',', '.') }}</th>
                 </tr>
                 <tr>
                     <th colspan="3">
-                        Metode: {{ $pesanan->pembayaran->metode === 'tunai' ? 'TUNAI' : 'QRIS STATIS' }}
-                        @if ($pesanan->pembayaran->akunPembayaran)
-                            ({{ $pesanan->pembayaran->akunPembayaran->nama_merchant }})
+                        Metode: {{ $pembayaran?->metode === 'tunai' ? 'TUNAI' : 'QRIS STATIS' }}
+                        @if ($pembayaran?->akunPembayaran)
+                            ({{ $pembayaran?->akunPembayaran->nama_merchant }})
                         @endif
                     </th>
-                    <th>Rp {{ number_format($pesanan->pembayaran->jumlah_bayar, 0, ',', '.') }}</th>
+                    <th>Rp {{ number_format($pembayaran?->jumlah_bayar, 0, ',', '.') }}</th>
                 </tr>
                 <tr>
                     <th colspan="3">Kembalian</th>
-                    <th>Rp {{ number_format($pesanan->pembayaran->kembalian, 0, ',', '.') }}</th>
+                    <th>Rp {{ number_format($pembayaran?->kembalian, 0, ',', '.') }}</th>
                 </tr>
             </tfoot>
         </table>
 
-        @if ($pesanan->pembayaran->referensi_pembayaran)
-            <p>Ref. Pembayaran: {{ $pesanan->pembayaran->referensi_pembayaran }}</p>
+        @if ($pembayaran?->referensi_pembayaran)
+            <p>Ref. Pembayaran: {{ $pembayaran?->referensi_pembayaran }}</p>
         @endif
 
         <p>Terima kasih telah berkunjung ke Warkop Soeharto!</p>

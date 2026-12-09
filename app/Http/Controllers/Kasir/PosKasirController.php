@@ -306,9 +306,12 @@ class PosKasirController extends Controller
         try {
             DB::statement('CALL sp_konfirmasi_pembayaran(?, ?, ?, ?, ?, ?, ?, ?)', [
                 $pesanan->id,
-                $shiftAktif->id,$user->id,
-                $validated['metode'],$akunPembayaranId,
-                $validated['jumlah_bayar'],$validated['referensi_pembayaran'] ?? null,
+                $shiftAktif->id,
+                $user->id,
+                ($validated['metode'] === 'qris_statis' && !empty($akunPembayaranId)) ? (int) $akunPembayaranId : null,
+                $validated['metode'],
+                $validated['jumlah_bayar'],
+                $validated['referensi_pembayaran'] ?? null,
                 $validated['catatan'] ?? null,
             ]);
         } catch (QueryException $e) {
