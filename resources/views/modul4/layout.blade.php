@@ -1,77 +1,64 @@
+@if(auth()->check() && auth()->user()->role === 'owner')
+    @extends('layouts.owner')
+@elseif(auth()->check() && auth()->user()->role === 'kasir')
+    @extends('layouts.kasir')
+@else
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Modul 4') - Warkop Soeharto</title>
+    <title>@yield('title', 'Stok Dapur') | Warkop Soeharto</title>
+    @include('partials.design-head')
+    <link rel="stylesheet" href="{{ asset('css/admin-web.css') }}">
 </head>
 <body>
-    @if(auth()->check() && auth()->user()->role === 'kasir')
-        <header>
-            <a href="{{ Route::has('kasir.dashboard') ? route('kasir.dashboard') : url('/kasir') }}">Warkop Soeharto — Kasir</a>
-        </header>
+    <a href="#dapur-stok-main" class="skip-link">Langsung ke konten stok</a>
 
-        <nav>
-            <ul>
-                <li><a href="{{ Route::has('kasir.dashboard') ? route('kasir.dashboard') : url('/kasir') }}">Dashboard POS</a></li>
-                <li><a href="{{ Route::has('kasir.akun-qris.index') ? route('kasir.akun-qris.index') : url('/kasir/akun-qris') }}">Akun QRIS</a></li>
-                <li><a href="{{ route('shift.index') }}">Shift Kasir</a></li>
-                <li>
-                    <form method="POST" action="{{ route('logout') }}">
+    <header class="ws-topbar">
+        <div class="ws-topbar__inner">
+            <a href="{{ route('dapur.antrean.index') }}" class="ws-topbar__brand">
+                <span class="ws-topbar__wordmark">warkop soeharto</span>
+                <span class="ws-topbar__role">Dapur &amp; Inventori</span>
+            </a>
+
+            <nav class="ws-topbar__nav" aria-label="Navigasi Dapur dan Stok">
+                <a href="{{ route('dapur.antrean.index') }}" class="ws-topbar__link">Layar Dapur</a>
+                <a href="{{ route('stok.bahan-baku.index') }}" @class(['ws-topbar__link', 'ws-topbar__link--active' => request()->routeIs('stok.bahan-baku.index', 'stok.bahan-baku.create', 'stok.bahan-baku.edit')])>Bahan Baku</a>
+                <a href="{{ route('stok.bahan-baku.monitoring') }}" @class(['ws-topbar__link', 'ws-topbar__link--active' => request()->routeIs('stok.bahan-baku.monitoring')])>Monitoring</a>
+                <a href="{{ route('stok.mutasi.index') }}" @class(['ws-topbar__link', 'ws-topbar__link--active' => request()->routeIs('stok.mutasi.*')])>Riwayat Stok</a>
+                <a href="{{ route('stok.supplier.index') }}" @class(['ws-topbar__link', 'ws-topbar__link--active' => request()->routeIs('stok.supplier.*')])>Supplier</a>
+                @auth
+                    <span class="ws-topbar__user">{{ auth()->user()->nama }}</span>
+                    <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
                         @csrf
-                        <button type="submit">Logout ({{ auth()->user()->nama }})</button>
+                        <button type="submit" class="ws-topbar__logout">Keluar</button>
                     </form>
-                </li>
-            </ul>
-        </nav>
-    @else
-        <header>
-            <strong>Modul 4 - Shift, Stok &amp; Laporan</strong>
-            @auth
-                <span>({{ auth()->user()->nama }})</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit">Keluar</button>
-                </form>
-            @endauth
-        </header>
+                @endauth
+            </nav>
+        </div>
+    </header>
 
-        <nav>
-            @auth
-                @if(auth()->user()->role === 'owner')
-                    <a href="{{ route('shift.index') }}">Shift</a>
-                @endif
-                @if(auth()->user()->role === 'owner' || auth()->user()->role === 'dapur_barista')
-                    | <a href="{{ route('stok.supplier.index') }}">Supplier</a>
-                    | <a href="{{ route('stok.bahan-baku.index') }}">Bahan Baku</a>
-                    | <a href="{{ route('stok.mutasi.index') }}">Mutasi Stok</a>
-                @endif
-                @if(auth()->user()->role === 'owner')
-                    | <a href="{{ route('laporan.index') }}">Laporan</a>
-                    | <a href="{{ route('laporan.audit.index') }}">Audit Aktivitas</a>
-                @endif
-            @endauth
-        </nav>
-    @endif
-
-    <hr>
-
-    <main>
+    <main id="dapur-stok-main" class="admin-main" style="max-width: 1280px; margin: 0 auto;">
         @if(session('success'))
-            <p><strong>Sukses:</strong> {{ session('success') }}</p>
+            <div class="alert alert--ok" role="status">{{ session('success') }}</div>
         @endif
         @if(session('error'))
-            <p><strong>Error:</strong> {{ session('error') }}</p>
+            <div class="alert alert--err" role="alert">{{ session('error') }}</div>
         @endif
         @if($errors->any())
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+            <div class="alert alert--err" role="alert">
+                <strong>Periksa kembali input Anda:</strong>
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
 
         @yield('content')
     </main>
 </body>
 </html>
+@endif
