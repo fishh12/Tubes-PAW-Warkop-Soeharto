@@ -10,58 +10,104 @@
 <body>
     <a href="#kasir-main" class="skip-link">Langsung ke konten kasir</a>
 
-    <header class="ws-topbar">
-        <div class="ws-topbar__inner">
-            <a href="{{ route('kasir.dashboard') }}" class="ws-topbar__brand">
-                <span class="ws-topbar__wordmark">warkop soeharto</span>
-                <span class="ws-topbar__role">Kasir POS</span>
-            </a>
-
-            <nav class="ws-topbar__nav" aria-label="Navigasi Kasir">
-                <a href="{{ route('kasir.dashboard') }}" @class(['ws-topbar__link', 'ws-topbar__link--active' => request()->routeIs('kasir.dashboard', 'kasir.pesanan.*')])>
-                    Dashboard POS
-                </a>
-                <a href="{{ route('kasir.akun-pembayaran.index') }}" @class(['ws-topbar__link', 'ws-topbar__link--active' => request()->routeIs('kasir.akun-pembayaran.*')])>
-                    Akun QRIS
-                </a>
-                <a href="{{ route('shift.index') }}" @class(['ws-topbar__link', 'ws-topbar__link--active' => request()->routeIs('shift.*')])>
-                    Shift Kasir
-                </a>
-                <a href="{{ route('dapur.antrean.index') }}" class="ws-topbar__link">
-                    Pantau Dapur
-                </a>
-                <span class="ws-topbar__user">{{ Auth::user()->nama }}</span>
-                <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
-                    @csrf
-                    <button type="submit" class="ws-topbar__logout">Keluar</button>
-                </form>
-            </nav>
-        </div>
+    <header class="kasir-mobile-bar">
+        <a href="{{ route('kasir.dashboard') }}" class="kasir-brand">
+            <span class="kasir-brand__badge">W</span>
+            <span class="kasir-brand__name">Warkop Soeharto</span>
+        </a>
+        <button type="button" id="kasir-drawer-open" class="kasir-mobile-btn" aria-expanded="false" aria-controls="kasir-sidebar">
+            Menu
+        </button>
     </header>
 
-    <main id="kasir-main" class="pos-wrap">
-        @if (session('success'))
-            <div class="alert alert--ok" role="status">{{ session('success') }}</div>
-        @endif
+    <div id="kasir-backdrop" class="kasir-backdrop" aria-hidden="true"></div>
 
-        @if (session('error'))
-            <div class="alert alert--err" role="alert">{{ session('error') }}</div>
-        @endif
+    <div class="kasir-shell">
+        <aside id="kasir-sidebar" class="kasir-sidebar" aria-label="Navigasi Kasir">
+            <div>
+                <div class="kasir-sidebar__top">
+                    <a href="{{ route('kasir.dashboard') }}" class="kasir-brand">
+                        <span class="kasir-brand__badge">W</span>
+                        <span>
+                            <span class="kasir-brand__name">Warkop Soeharto</span>
+                            <span class="kasir-brand__role">Panel Kasir</span>
+                        </span>
+                    </a>
+                    <button type="button" id="kasir-drawer-close" class="kasir-close-mobile">Tutup</button>
+                </div>
 
-        @if ($errors->any())
-            <div class="alert alert--err" role="alert">
-                <strong>Terjadi kesalahan:</strong>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+                <nav class="kasir-nav" aria-label="Menu utama kasir">
+                    <a href="{{ route('kasir.dashboard') }}" @class(['kasir-nav__link', 'kasir-nav__link--active' => request()->routeIs('kasir.dashboard', 'kasir.pesanan.*')])>
+                        Dashboard POS
+                    </a>
+                    <a href="{{ route('kasir.akun-pembayaran.index') }}" @class(['kasir-nav__link', 'kasir-nav__link--active' => request()->routeIs('kasir.akun-pembayaran.*')])>
+                        Akun QRIS
+                    </a>
+                    <a href="{{ route('shift.index') }}" @class(['kasir-nav__link', 'kasir-nav__link--active' => request()->routeIs('shift.*')])>
+                        Shift Kasir
+                    </a>
+                </nav>
             </div>
-        @endif
 
-        @yield('content')
-    </main>
+            <div class="kasir-sidebar__foot">
+                <div class="kasir-profile">
+                    <span class="kasir-profile__avatar">
+                        {{ strtoupper(substr(Auth::user()->nama ?? 'K', 0, 1)) }}
+                    </span>
+                    <div style="min-width: 0;">
+                        <div class="kasir-profile__name">{{ Auth::user()->nama }}</div>
+                        <div class="kasir-profile__sub">Kasir</div>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
+                    @csrf
+                    <button type="submit" class="kasir-logout-btn">Keluar</button>
+                </form>
+            </div>
+        </aside>
 
+        <main id="kasir-main" class="pos-wrap">
+            @if (session('success'))
+                <div class="alert alert--ok" role="status">{{ session('success') }}</div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert--err" role="alert">{{ session('error') }}</div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert--err" role="alert">
+                    <strong>Terjadi kesalahan:</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            const sidebar = document.getElementById('kasir-sidebar');
+            const backdrop = document.getElementById('kasir-backdrop');
+            const openBtn = document.getElementById('kasir-drawer-open');
+            const closeBtn = document.getElementById('kasir-drawer-close');
+
+            function toggleDrawer(open) {
+                sidebar.classList.toggle('is-open', open);
+                backdrop.classList.toggle('is-open', open);
+                if (openBtn) openBtn.setAttribute('aria-expanded', String(open));
+            }
+
+            openBtn?.addEventListener('click', () => toggleDrawer(true));
+            closeBtn?.addEventListener('click', () => toggleDrawer(false));
+            backdrop?.addEventListener('click', () => toggleDrawer(false));
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

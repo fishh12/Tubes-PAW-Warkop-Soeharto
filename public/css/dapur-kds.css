@@ -1,337 +1,746 @@
 /* ==========================================================================
-   DAPUR / BARISTA: KDS BOARD & PUBLIC TV QUEUE (dapur-kds.css)
-   Flat Monte-adapted layout: high legibility at arm's length & TV distance
+   WARKOP SOEHARTO — DAPUR KDS & LAYAR TV ANTREAN (FIGMA VISUAL THEME)
+   Kanvas #F7F4EC | Kartu #FFFFFF | Marun #8C1D18 | Hijau #1E5631
    ========================================================================== */
 
-.kds-wrap {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: var(--sp-5) var(--sp-5) var(--sp-10);
+:root {
+    --ws-cream-canvas: #F7F4EC;
+    --ws-cream-soft: #EFECE3;
+    --ws-white: #FFFFFF;
+    --ws-maroon: #8C1D18;
+    --ws-maroon-soft: #F9EBEB;
+    --ws-green: #1E5631;
+    --ws-green-hover: #164225;
+    --ws-sage: #E7F0E8;
+    --ws-sage-border: #76A382;
+    --ws-warn-bg: #FDF6E7;
+    --ws-warn-border: #D4B475;
+    --ws-warn-ink: #8A5A00;
+    --ws-ink: #1F2421;
+    --ws-muted: #6C726E;
+    --ws-border: #DCD6C8;
+
+    /* Override variabel bawaan design-head */
+    --color-corten: #8C1D18;
+    --color-corten-deep: #8C1D18;
+    --color-sandstone: #F7F4EC;
+    --color-driftwood: #DCD6C8;
+    --color-smoke: #6C726E;
+    --status-ok-ink: #1E5631;
+    --sp-4: 16px;
+    --sp-5: 20px;
 }
-@media (max-width: 640px) {
-  .kds-wrap { padding: var(--sp-4) var(--sp-3) var(--sp-8); }
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    background-color: var(--ws-cream-canvas) !important;
+    color: var(--ws-ink) !important;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+}
+
+.ws-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.ws-eyebrow {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--ws-muted);
+}
+
+.ws-display-title {
+    margin: 0;
+    font-family: inherit !important;
+    font-size: 23px !important;
+    font-weight: 800 !important;
+    color: var(--ws-maroon) !important;
+    line-height: 1.2;
+}
+
+/* ==========================================================================
+   1. TOPBAR DAPUR & BARISTA (.ws-topbar)
+   ========================================================================== */
+.ws-topbar {
+    background-color: var(--ws-white);
+    border-bottom: 1px solid var(--ws-border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+
+.ws-topbar__inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.ws-topbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.ws-topbar__brand::before {
+    content: "W";
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--ws-maroon);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ws-topbar__wordmark {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--ws-maroon);
+    text-transform: capitalize;
+    letter-spacing: -0.2px;
+}
+
+.ws-topbar__role {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: var(--ws-cream-soft);
+    color: var(--ws-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ws-topbar__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.ws-topbar__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ws-ink);
+    background-color: var(--ws-cream-canvas);
+    border: 1px solid var(--ws-border);
+    transition: all 0.15s ease;
+}
+
+.ws-topbar__link:hover {
+    background-color: var(--ws-cream-soft);
+}
+
+.ws-topbar__link--active {
+    background-color: var(--ws-sage) !important;
+    border-color: var(--ws-sage-border) !important;
+    color: var(--ws-green) !important;
+}
+
+.ws-topbar__user {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: var(--ws-cream-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ws-ink);
+}
+
+.ws-topbar__logout {
+    padding: 8px 14px;
+    border-radius: 10px;
+    background-color: var(--ws-maroon-soft);
+    border: 1px solid #E5B8B5;
+    color: var(--ws-maroon);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.ws-topbar__logout:hover {
+    background-color: var(--ws-maroon);
+    border-color: var(--ws-maroon);
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   2. KDS HEADER & SUMMARY STRIP (.kds-wrap)
+   ========================================================================== */
+.kds-wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 24px 24px 56px;
+}
+
+.alert {
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.alert--ok {
+    background-color: var(--ws-sage);
+    border: 1px solid var(--ws-sage-border);
+    color: var(--ws-green);
+}
+
+.alert--err {
+    background-color: var(--ws-maroon-soft);
+    border: 1px solid var(--ws-maroon);
+    color: var(--ws-maroon);
 }
 
 .kds-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  margin-bottom: var(--sp-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
 }
+
 .kds-head__sync {
-  margin: 6px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--color-smoke);
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--ws-muted);
 }
 
 .kds-summary-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.kds-stat-pill {
-  background: var(--color-bone);
-  border: 1px solid var(--color-driftwood-strong);
-  border-radius: var(--radius-card);
-  padding: 10px 16px;
-  min-width: 145px;
-}
-.kds-stat-pill__label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-smoke);
-}
-.kds-stat-pill__nums {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--color-espresso);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-/* 3-Column FIFO KDS Board */
-.kds-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-5);
-  align-items: start;
+.kds-stat-pill {
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-radius: 12px;
+    padding: 10px 15px;
+    min-width: 145px;
 }
-@media (max-width: 1024px) {
-  .kds-grid { grid-template-columns: 1fr; }
+
+.kds-stat-pill__label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--ws-muted);
+    margin-bottom: 2px;
+}
+
+.kds-stat-pill__nums {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ws-maroon);
+}
+
+/* ==========================================================================
+   3. KDS BOARD VERTIKAL (1. Antrean Dibayar -> 2. Diproses -> 3. Siap)
+   ========================================================================== */
+.kds-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
 }
 
 .kds-col {
-  background: var(--color-sandstone-tint);
-  border: 1px solid var(--color-driftwood-strong);
-  border-radius: var(--radius-card);
-  padding: var(--sp-4);
+    background-color: var(--ws-cream-soft);
+    border: 1px solid var(--ws-border);
+    border-radius: 16px;
+    padding: 16px;
 }
+
 .kds-col__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-input);
-  margin-bottom: var(--sp-4);
-  font-weight: 700;
-  font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 14px;
 }
+
 .kds-col__head--baru {
-  background: var(--color-espresso);
-  color: var(--color-sandstone);
+    background-color: var(--ws-maroon);
+    color: #FFFFFF;
 }
+
 .kds-col__head--diproses {
-  background: var(--color-corten);
-  color: var(--color-bone);
+    background-color: var(--ws-warn-bg);
+    border: 1px solid var(--ws-warn-border);
+    color: var(--ws-warn-ink);
 }
+
 .kds-col__head--siap {
-  background: var(--status-ok-ink);
-  color: var(--color-bone);
+    background-color: var(--ws-green);
+    color: #FFFFFF;
 }
 
 .kds-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
-
-.order-slip {
-  background: var(--color-bone);
-  border: 1px solid var(--color-driftwood-strong);
-  border-radius: var(--radius-card);
-  padding: var(--sp-4);
-}
-.order-slip__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  padding-bottom: var(--sp-3);
-  border-bottom: 1px solid var(--color-driftwood);
-}
-.order-slip__queue {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--color-corten);
-}
-.order-slip__name {
-  font-weight: 700;
-  font-size: 0.98rem;
-  color: var(--color-espresso);
-  margin-top: 4px;
-}
-.order-slip__meta {
-  text-align: right;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--color-smoke);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-.order-slip__note {
-  margin: var(--sp-3) 0;
-  padding: 8px 12px;
-  border-radius: var(--radius-input);
-  background: var(--status-warn-bg);
-  border: 1px solid var(--status-warn-border);
-  color: var(--status-warn-ink);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-.order-slip__items {
-  list-style: none;
-  margin: var(--sp-3) 0;
-  padding: 0;
-}
-.order-slip__item {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--color-driftwood);
-  font-size: 0.92rem;
-}
-.order-slip__item:last-child { border-bottom: none; }
-.order-slip__item-name {
-  font-weight: 700;
-  color: var(--color-espresso);
-}
-.order-slip__item-note {
-  font-size: 0.8rem;
-  color: var(--color-corten-deep);
-  margin-top: 2px;
-  font-weight: 600;
-}
-.order-slip__actions {
-  margin-top: var(--sp-3);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.order-slip__recall {
-  display: flex;
-  gap: 8px;
-  align-items: stretch;
-}
-.order-slip__recall .form-select {
-  min-height: 40px;
-  padding: 6px 10px;
-  font-size: 0.82rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+    align-items: start;
 }
 
 .kds-empty {
-  text-align: center;
-  padding: var(--sp-6) var(--sp-4);
-  border: 1px dashed var(--color-driftwood-strong);
-  border-radius: var(--radius-card);
-  background: var(--color-sandstone);
-  color: var(--color-smoke);
-  font-size: 0.86rem;
+    grid-column: 1 / -1;
+    background-color: var(--ws-white);
+    border: 1px dashed var(--ws-border);
+    border-radius: 12px;
+    padding: 22px 16px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--ws-muted);
 }
 
-/* ---------- Public TV Queue Display (High Contrast Espresso + Corten + Sandstone) ---------- */
+.order-slip {
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-left: 5px solid var(--ws-maroon);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.order-slip__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--ws-border);
+}
+
+.order-slip__queue {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--ws-maroon);
+    line-height: 1.1;
+}
+
+.order-slip__name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ws-ink);
+    margin-top: 3px;
+}
+
+.order-slip__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--ws-muted);
+    text-align: right;
+}
+
+.order-slip__note {
+    background-color: var(--ws-warn-bg);
+    border: 1px solid var(--ws-warn-border);
+    color: var(--ws-warn-ink);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.order-slip__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.order-slip__item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background-color: var(--ws-cream-canvas);
+    border-radius: 9px;
+}
+
+.order-slip__item-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ws-ink);
+}
+
+.order-slip__item-note {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ws-maroon);
+    margin-top: 2px;
+}
+
+.order-slip__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.order-slip__actions form {
+    margin: 0;
+}
+
+.order-slip__recall {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.order-slip__recall .form-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-slip__recall .btn {
+    flex-shrink: 0;
+}
+
+/* Badges, Select, Buttons & Modal */
+.badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge--neutral {
+    background-color: var(--ws-cream-soft);
+    color: var(--ws-ink);
+}
+
+.badge--corten {
+    background-color: var(--ws-maroon-soft);
+    color: var(--ws-maroon);
+}
+
+.form-select {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: var(--ws-ink);
+    background-color: var(--ws-cream-canvas);
+    border: 1px solid var(--ws-border);
+    border-radius: 9px;
+    outline: none;
+}
+
+.form-select:focus {
+    background-color: var(--ws-white);
+    border-color: var(--ws-green);
+}
+
+.btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px !important;
+    border-radius: 10px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    cursor: pointer;
+    border: 1px solid transparent !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn--sm {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    border-radius: 9px !important;
+}
+
+.btn--full {
+    width: 100%;
+}
+
+.btn--primary {
+    background-color: var(--ws-green) !important;
+    border-color: var(--ws-green) !important;
+    color: #FFFFFF !important;
+}
+
+.btn--primary:hover {
+    background-color: var(--ws-green-hover) !important;
+}
+
+.btn--espresso {
+    background-color: var(--ws-maroon) !important;
+    border-color: var(--ws-maroon) !important;
+    color: #FFFFFF !important;
+}
+
+.btn--espresso:hover {
+    background-color: #6E1612 !important;
+}
+
+.btn--outline {
+    background-color: var(--ws-white) !important;
+    border-color: var(--ws-green) !important;
+    color: var(--ws-green) !important;
+}
+
+.btn--outline:hover {
+    background-color: var(--ws-sage) !important;
+}
+
+.ws-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 36, 33, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+}
+
+.ws-modal {
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-radius: 16px;
+    padding: 22px;
+    max-width: 400px;
+    width: 100%;
+}
+
+.ws-modal__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ws-maroon);
+}
+
+/* ==========================================================================
+   4. LAYAR TV ANTREAN PELANGGAN (body.tv-mode) — SUSUNAN VERTIKAL
+   ========================================================================== */
 body.tv-mode {
-  background: var(--color-espresso);
-  color: var(--color-sandstone);
+    min-height: 100dvh;
+    background-color: var(--ws-cream-canvas) !important;
 }
+
 .tv-wrap {
-  max-width: 1420px;
-  margin: 0 auto;
-  padding: var(--sp-6) var(--sp-6) var(--sp-8);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
 }
+
 .tv-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding-bottom: var(--sp-5);
-  margin-bottom: var(--sp-6);
-  border-bottom: 1px solid rgba(248, 244, 233, 0.25);
+    background-color: var(--ws-maroon);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 20px 26px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
 }
+
 .tv-header__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  font-weight: 400;
-  color: var(--color-sandstone);
+    margin: 0 0 4px;
+    font-size: 27px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-transform: capitalize;
+    line-height: 1.15;
 }
+
 .tv-header__sub {
-  margin: 6px 0 0;
-  font-size: 1rem;
-  color: #e4ded0;
+    margin: 0;
+    font-size: 13.5px;
+    color: #EFECE3;
 }
+
 .tv-clock {
-  font-family: var(--font-mono);
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  font-weight: 600;
-  padding: 10px 20px;
-  border-radius: var(--radius-card);
-  background: var(--color-charcoal);
-  border: 1.5px solid var(--color-corten);
-  color: var(--color-sandstone);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 26px;
+    font-weight: 900;
+    color: #FFFFFF;
+    background-color: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    padding: 10px 18px;
 }
+
+/* Susunan Vertikal: Sedang Disiapkan di atas, Siap Diambil di bawah */
 .tv-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: var(--sp-6);
-  align-items: start;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
 }
-@media (max-width: 900px) {
-  .tv-grid { grid-template-columns: 1fr; }
-}
+
 .tv-panel {
-  background: #2f2e2b;
-  border: 1px solid rgba(248, 244, 233, 0.2);
-  border-radius: var(--radius-card);
-  padding: var(--sp-5);
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-top: 5px solid var(--ws-maroon);
+    border-radius: 16px;
+    padding: 20px;
 }
+
 .tv-panel--ready {
-  background: var(--color-corten);
-  border-color: var(--color-corten);
+    border-top-color: var(--ws-green);
 }
+
 .tv-panel__title {
-  margin: 0 0 var(--sp-4);
-  padding-bottom: var(--sp-3);
-  border-bottom: 1px solid rgba(248, 244, 233, 0.28);
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 400;
-  color: var(--color-sandstone);
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ws-cream-soft);
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--ws-maroon);
 }
-.tv-cards-proc {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-  gap: var(--sp-3);
+
+.tv-panel--ready .tv-panel__title {
+    color: var(--ws-green);
 }
-.tv-tile-proc {
-  background: var(--color-espresso);
-  border: 1px solid rgba(248, 244, 233, 0.25);
-  border-radius: var(--radius-input);
-  padding: var(--sp-4) var(--sp-3);
-  text-align: center;
-}
-.tv-tile-proc__num {
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  line-height: 1;
-  color: var(--color-sandstone);
-}
-.tv-tile-proc__name {
-  margin-top: 6px;
-  font-size: 0.92rem;
-  color: #e4ded0;
-}
+
+.tv-cards-proc,
 .tv-cards-ready {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-  gap: var(--sp-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
 }
+
+.tv-tile-proc {
+    background-color: var(--ws-cream-canvas);
+    border: 1px solid var(--ws-border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+}
+
+.tv-tile-proc__num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--ws-maroon);
+}
+
+.tv-tile-proc__name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ws-ink);
+    margin-top: 4px;
+}
+
 .tv-tile-ready {
-  background: var(--color-sandstone);
-  color: var(--color-espresso);
-  border-radius: var(--radius-card);
-  padding: var(--sp-5) var(--sp-4);
-  text-align: center;
-  border: 2px solid var(--color-bone);
+    background-color: var(--ws-sage);
+    border: 2px solid var(--ws-green);
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
+
 .tv-tile-ready__num {
-  font-family: var(--font-display);
-  font-size: 3.4rem;
-  line-height: 1;
-  color: var(--color-corten);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--ws-green);
+    line-height: 1.1;
 }
+
 .tv-tile-ready__name {
-  margin-top: 6px;
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--color-espresso);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ws-ink);
+    margin-top: 6px;
 }
+
 .tv-tile-ready__cta {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 5px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--color-espresso);
-  color: var(--color-sandstone);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--ws-green);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
 }
+
 .tv-empty {
-  text-align: center;
-  padding: var(--sp-8) var(--sp-4);
-  color: var(--color-sandstone);
-  opacity: 0.85;
+    padding: 26px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ws-muted);
+    background-color: var(--ws-cream-canvas);
+    border: 1px dashed var(--ws-border);
+    border-radius: 12px;
+}
+
+@media (max-width: 768px) {
+    .ws-topbar__inner,
+    .kds-wrap,
+    .tv-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .kds-list {
+        grid-template-columns: 1fr;
+    }
 }

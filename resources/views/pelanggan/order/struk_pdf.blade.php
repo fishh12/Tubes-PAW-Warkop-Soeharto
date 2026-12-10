@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <title>Struk {{ $ringkasan->no_pesanan }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; color: #3e3d3a; font-size: 12px; margin: 20px; }
+        body { font-family: DejaVu Sans, sans-serif; color: #1F2421; font-size: 12px; margin: 20px; }
         .head { text-align: center; border-bottom: 1px dashed #999; padding-bottom: 10px; margin-bottom: 12px; }
-        .head h1 { margin: 0 0 4px; font-size: 18px; color: #b84b30; }
+        .head h1 { margin: 0 0 4px; font-size: 18px; color: #8C1D18; }
         .meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
         .meta td { padding: 3px 0; }
         .meta td:last-child { text-align: right; font-weight: bold; }
         .items { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-        .items th { text-align: left; border-bottom: 1px solid #3e3d3a; padding: 6px 4px; background: #f8f4e9; }
-        .items td { border-bottom: 1px solid #ddd6c5; padding: 6px 4px; }
+        .items th { text-align: left; border-bottom: 1px solid #1F2421; padding: 6px 4px; background: #F7F4EC; color: #8C1D18; }
+        .items td { border-bottom: 1px solid #DCD6C8; padding: 6px 4px; }
         .num { text-align: right; }
-        .foot { text-align: center; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #999; color: #5c5a55; }
+        .foot { text-align: center; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #999; color: #6C726E; }
     </style>
 </head>
 <body>
