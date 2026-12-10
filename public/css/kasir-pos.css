@@ -1,0 +1,284 @@
+/* ==========================================================================
+   KASIR: WEB POS & PAYMENT VERIFICATION (kasir-pos.css)
+   Adapted from Monte Style Reference: flat Sandstone + Corten + Bone
+   ========================================================================== */
+
+.pos-wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-10);
+}
+@media (max-width: 640px) {
+  .pos-wrap { padding: var(--sp-4) var(--sp-3) var(--sp-8); }
+}
+
+/* Shift Status Banner */
+.shift-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-driftwood-strong);
+  background: var(--color-bone);
+  margin-bottom: var(--sp-5);
+}
+.shift-bar--warn {
+  background: var(--status-warn-bg);
+  border-color: var(--status-warn-border);
+  color: var(--status-warn-ink);
+}
+.shift-bar__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: 0.875rem;
+}
+
+/* POS Workspace Tabs */
+.pos-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--sp-5);
+}
+.pos-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-driftwood-strong);
+  background: var(--color-bone);
+  color: var(--color-espresso);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.pos-tab[aria-selected="true"] {
+  background: var(--color-corten);
+  border-color: var(--color-corten);
+  color: var(--color-bone);
+}
+.pos-tab__count {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(62, 61, 58, 0.12);
+}
+.pos-tab[aria-selected="true"] .pos-tab__count {
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--color-bone);
+}
+
+/* Pending Order Queue Grid */
+.queue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--sp-4);
+}
+.queue-card {
+  background: var(--color-bone);
+  border: 1.5px solid var(--color-driftwood-strong);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.queue-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--color-driftwood);
+}
+.queue-card__num {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  line-height: 1;
+  color: var(--color-corten);
+}
+.queue-card__code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--color-smoke);
+  margin-top: 4px;
+}
+.queue-card__customer {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--color-espresso);
+}
+.queue-card__meta {
+  font-size: 0.82rem;
+  color: var(--color-smoke);
+}
+.queue-card__foot {
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--color-driftwood-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.queue-card__total {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-espresso);
+}
+
+/* Walk-in POS Split Layout */
+.pos-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .pos-split { grid-template-columns: 1fr; }
+}
+.pos-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-3);
+}
+.pos-menu-item {
+  background: var(--color-bone);
+  border: 1px solid var(--color-driftwood);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.pos-menu-item--soldout {
+  opacity: 0.65;
+  background: var(--color-sandstone-tint);
+}
+.pos-checkout-sticky {
+  position: sticky;
+  top: 76px;
+}
+
+/* Payment Verification Split */
+.pay-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+@media (max-width: 940px) {
+  .pay-split { grid-template-columns: 1fr; }
+}
+.pay-total-banner {
+  background: var(--color-corten);
+  color: var(--color-sandstone);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.pay-total-banner__val {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--color-bone);
+}
+.method-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.method-choice {
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--color-driftwood-strong);
+  background: var(--color-sandstone);
+  color: var(--color-espresso);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.method-choice[aria-pressed="true"] {
+  background: var(--color-corten-tint);
+  border-color: var(--color-corten);
+  color: var(--color-bordeaux);
+}
+.quick-cash-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 var(--sp-3);
+}
+.change-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  background: var(--status-ok-bg);
+  border: 1px solid var(--status-ok-border);
+  color: var(--status-ok-ink);
+  font-weight: 600;
+  margin-bottom: var(--sp-4);
+}
+.qris-display-card {
+  padding: var(--sp-4);
+  border-radius: var(--radius-input);
+  border: 1.5px dashed var(--color-corten);
+  background: var(--color-sandstone);
+  text-align: center;
+  margin-bottom: var(--sp-4);
+}
+.qris-display-card img {
+  margin: 10px auto 0;
+  max-width: 210px;
+  border: 1px solid var(--color-driftwood-strong);
+  background: var(--color-bone);
+  padding: 6px;
+}
+
+/* Status Filter Chips for All Orders */
+.status-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--sp-4);
+}
+
+/* Printable Thermal-Style Receipt */
+.receipt-paper {
+  max-width: 460px;
+  margin: 0 auto;
+  background: var(--color-bone);
+  border: 1px solid var(--color-driftwood-strong);
+  border-radius: var(--radius-card);
+  padding: var(--sp-6);
+}
+.receipt-paper__head {
+  text-align: center;
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  border-bottom: 1px dashed var(--color-driftwood-strong);
+}
+.receipt-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 var(--sp-4);
+  font-size: 0.86rem;
+}
+.receipt-dl dt { color: var(--color-smoke); }
+.receipt-dl dd { margin: 0; text-align: right; font-weight: 600; }
