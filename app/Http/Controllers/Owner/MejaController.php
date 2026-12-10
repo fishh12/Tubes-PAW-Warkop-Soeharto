@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cabang;
 use App\Models\LogAktivitas;
 use App\Models\Meja;
+use App\Models\Pesanan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,9 +26,23 @@ class MejaController extends Controller
             $query->where('area', $request->area);
         }
 
+        if ($request->filled('cari')) {
+            $cari = trim($request->string('cari'));
+            $query->where(function ($q) use ($cari) {
+                $q->where('nomor_meja', 'like', '%'.$cari.'%')
+                    ->orWhere('kode_qr', 'like', '%'.$cari.'%');
+            });
+        }
+
         $daftarMeja = $query->get();
 
-        return view('owner.meja.index', compact('daftarMeja'));
+        $mejaTerisiIds = Pesanan::whereNotNull('meja_id')
+            ->whereIn('status', ['menunggu_pembayaran', 'dibayar', 'diproses', 'siap'])
+            ->pluck('meja_id')
+            ->unique()
+            ->all();
+
+        return view('owner.meja.index', compact('daftarMeja', 'mejaTerisiIds'));
     }
 
     public function create()
@@ -56,7 +71,7 @@ class MejaController extends Controller
 
         if (Meja::where('kode_qr', $kodeQr)->exists()) {
             return back()->withInput()->withErrors([
-                'nomor_meja' => 'Kombinasi kode QR (' . $kodeQr . ') sudah digunakan oleh meja lain.',
+                'nomor_meja' => 'Kombinasi kode QR ('.$kodeQr.') sudah digunakan oleh meja lain.',
             ]);
         }
 
@@ -109,7 +124,7 @@ class MejaController extends Controller
 
         if (Meja::where('kode_qr', $kodeQr)->where('id', '!=', $meja->id)->exists()) {
             return back()->withInput()->withErrors([
-                'nomor_meja' => 'Kombinasi kode QR (' . $kodeQr . ') sudah digunakan oleh meja lain.',
+                'nomor_meja' => 'Kombinasi kode QR ('.$kodeQr.') sudah digunakan oleh meja lain.',
             ]);
         }
 
@@ -171,11 +186,11 @@ class MejaController extends Controller
     {
         $urlOrder = route('pelanggan.order', $meja->kode_qr);
         $svg = QrCode::format('svg')->size(300)->margin(1)->generate($urlOrder);
-        $filename = strtolower($meja->kode_qr) . '.svg';
+        $filename = strtolower($meja->kode_qr).'.svg';
 
         return response($svg)
             ->header('Content-Type', 'image/svg+xml')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 
     private function generateKodeQr(string $kodeCabang, string $nomorMeja): string
@@ -183,6 +198,6 @@ class MejaController extends Controller
         $cleanCabang = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $kodeCabang));
         $cleanNomor = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $nomorMeja));
 
-        return 'QR-' . $cleanCabang . '-' . $cleanNomor;
+        return 'QR-'.$cleanCabang.'-'.$cleanNomor;
     }
 }

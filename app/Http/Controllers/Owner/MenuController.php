@@ -14,14 +14,24 @@ use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $daftarMenu = Menu::with('kategori')
+        $query = Menu::with('kategori')
             ->orderBy('kategori_id', 'asc')
-            ->orderBy('nama_menu', 'asc')
-            ->get();
+            ->orderBy('nama_menu', 'asc');
 
-        return view('owner.menu.index', compact('daftarMenu'));
+        if ($request->filled('cari')) {
+            $query->where('nama_menu', 'like', '%'.trim($request->string('cari')).'%');
+        }
+
+        if ($request->filled('kategori_id')) {
+            $query->where('kategori_id', $request->integer('kategori_id'));
+        }
+
+        $daftarMenu = $query->get();
+        $daftarKategori = KategoriMenu::orderBy('urutan', 'asc')->get();
+
+        return view('owner.menu.index', compact('daftarMenu', 'daftarKategori'));
     }
 
     public function create()
@@ -126,6 +136,28 @@ class MenuController extends Controller
         ]);
 
         return redirect()->route('owner.menu.index')->with('success', 'Data menu berhasil diperbarui.');
+    }
+
+    public function toggleTersedia(Menu $menu)
+    {
+        $nilaiLama = json_encode($menu->toArray());
+        $menu->update([
+            'tersedia' => ! $menu->tersedia,
+        ]);
+
+        LogAktivitas::create([
+            'user_id' => Auth::id(),
+            'aksi' => $menu->tersedia ? 'TANDAI_MENU_TERSEDIA' : 'TANDAI_MENU_HABIS',
+            'nama_tabel' => 'menu',
+            'record_id' => $menu->id,
+            'nilai_lama' => $nilaiLama,
+            'nilai_baru' => json_encode($menu->fresh()->toArray()),
+            'waktu_aksi' => now(),
+        ]);
+
+        return redirect()
+            ->route('owner.menu.index')
+            ->with('success', $menu->nama_menu.' ditandai '.($menu->tersedia ? 'Tersedia.' : 'Habis.'));
     }
 
     public function destroy(Menu $menu)
