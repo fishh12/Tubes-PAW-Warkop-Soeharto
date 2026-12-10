@@ -1,412 +1,961 @@
 /* ==========================================================================
-   OWNER / ADMIN & MODUL 4: OPERATIONS SHELL (admin-web.css)
-   Designed collapsible sidebar + mobile sheet drawer (R-24, R-26, R-39)
-   Flat Corten (#b84b30) + Sandstone (#f8f4e9) + Bone (#ffffff)
+   WARKOP SOEHARTO — ADMIN & STAF STYLESHEET (FIGMA VISUAL THEME)
+   Mempertahankan 100% struktur HTML & tombol proyek, dengan palet Figma:
+   Kanvas #F7F4EC | Kartu/Sidebar #FFFFFF | Marun #8C1D18 | Hijau #1E5631
    ========================================================================== */
 
-.admin-shell {
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  min-height: 100dvh;
-}
-.admin-shell.is-collapsed {
-  grid-template-columns: 78px minmax(0, 1fr);
-}
-@media (max-width: 980px) {
-  .admin-shell, .admin-shell.is-collapsed {
-    grid-template-columns: 1fr;
-  }
+:root {
+    --ws-cream-canvas: #F7F4EC;
+    --ws-cream-soft: #EFECE3;
+    --ws-white: #FFFFFF;
+    --ws-maroon: #8C1D18;
+    --ws-maroon-dark: #6E1511;
+    --ws-maroon-soft: #F9EBEB;
+    --ws-green: #1E5631;
+    --ws-green-hover: #164225;
+    --ws-sage: #E7F0E8;
+    --ws-sage-bar: #D6E6D8;
+    --ws-sage-border: #76A382;
+    --ws-warn-bg: #FDF6E7;
+    --ws-warn-border: #D4B475;
+    --ws-warn-ink: #8A5A00;
+    --ws-ink: #1F2421;
+    --ws-muted: #6C726E;
+    --ws-border: #DCD6C8;
 }
 
-/* Mobile Top Header for Drawer Trigger */
-.admin-mobile-bar {
-  display: none;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
-@media (max-width: 980px) {
-  .admin-mobile-bar {
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    background-color: var(--ws-cream-canvas) !important;
+    color: var(--ws-ink) !important;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+}
+
+.skip-link:focus {
+    position: fixed;
+    left: 12px;
+    top: 12px;
+    z-index: 999;
+    background: var(--ws-green);
+    color: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.ws-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   1. TYPOGRAPHY & PAGE HEADER (Override serif bawaan design-head)
+   ========================================================================== */
+.ws-eyebrow {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--ws-muted) !important;
+}
+
+.ws-display-title {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    color: var(--ws-maroon) !important;
+}
+
+.page-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.page-head__sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--ws-muted);
+}
+
+.page-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ==========================================================================
+   2. BUTTON SYSTEM (Mengubah pil merah menjadi tombol kotak-bulat Figma)
+   ========================================================================== */
+.btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 15px !important;
+    border-radius: 10px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    cursor: pointer;
+    border: 1px solid transparent !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn--sm {
+    padding: 6px 11px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+}
+
+.btn--lg {
+    padding: 12px 18px !important;
+    font-size: 14px !important;
+}
+
+.btn--full {
+    width: 100%;
+}
+
+/* Aksi Utama: Hijau Tua #1E5631 */
+.btn--primary {
+    background-color: var(--ws-green) !important;
+    border-color: var(--ws-green) !important;
+    color: #FFFFFF !important;
+}
+
+.btn--primary:hover {
+    background-color: var(--ws-green-hover) !important;
+    border-color: var(--ws-green-hover) !important;
+}
+
+/* Aksi Sekunder: Putih berborder Hijau Tua */
+.btn--outline {
+    background-color: var(--ws-white) !important;
+    border-color: var(--ws-green) !important;
+    color: var(--ws-green) !important;
+}
+
+.btn--outline:hover {
+    background-color: var(--ws-sage) !important;
+}
+
+/* Tombol Filter / Cari: Marun / Hijau Solid */
+.btn--espresso {
+    background-color: var(--ws-green) !important;
+    border-color: var(--ws-green) !important;
+    color: #FFFFFF !important;
+}
+
+.btn--espresso:hover {
+    background-color: var(--ws-green-hover) !important;
+}
+
+/* Tombol Ghost / Reset / Toggle: Krem lembut */
+.btn--ghost {
+    background-color: var(--ws-cream-soft) !important;
+    border-color: var(--ws-border) !important;
+    color: var(--ws-ink) !important;
+}
+
+.btn--ghost:hover {
+    background-color: #E5E0D3 !important;
+}
+
+/* Tombol Hapus: Merah Marun Lembut */
+.btn--danger {
+    background-color: var(--ws-maroon-soft) !important;
+    border-color: #E5B8B5 !important;
+    color: var(--ws-maroon) !important;
+}
+
+.btn--danger:hover {
+    background-color: var(--ws-maroon) !important;
+    border-color: var(--ws-maroon) !important;
+    color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   3. SHELL & SIDEBAR ADMIN/OWNER (Putih bersih, item aktif sage #E7F0E8)
+   ========================================================================== */
+.admin-mobile-bar {
+    display: none;
+    background-color: var(--ws-white);
+    border-bottom: 1px solid var(--ws-border);
     padding: 12px 16px;
-    background: var(--color-corten);
-    color: var(--color-sandstone);
+    align-items: center;
+    justify-content: space-between;
     position: sticky;
     top: 0;
-    z-index: 45;
-  }
-}
-.mobile-menu-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-sandstone);
-  background: transparent;
-  color: var(--color-sandstone);
-  font-weight: 600;
-  font-size: 0.84rem;
+    z-index: 40;
 }
 
-/* Sidebar Backdrop (Mobile Sheet) */
-.sidebar-backdrop {
-  display: none;
+.admin-mobile-bar .ws-wordmark {
+    font-family: inherit !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: var(--ws-maroon) !important;
+    text-transform: capitalize;
 }
-@media (max-width: 980px) {
-  .sidebar-backdrop.is-open {
-    display: block;
+
+.mobile-menu-btn {
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-green);
+    color: var(--ws-green);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sidebar-backdrop {
+    display: none;
     position: fixed;
     inset: 0;
-    z-index: 55;
-    background: rgba(30, 29, 27, 0.5);
-  }
+    background: rgba(31, 36, 33, 0.4);
+    z-index: 45;
 }
 
-/* Designed Sidebar Rail */
-.admin-sidebar {
-  background: var(--color-bone);
-  border-right: 1px solid var(--color-driftwood-strong);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  z-index: 60;
+.sidebar-backdrop.is-open {
+    display: block;
 }
-@media (max-width: 980px) {
-  .admin-sidebar {
-    position: fixed;
+
+.admin-shell {
+    display: flex;
+    min-height: 100dvh;
+}
+
+.admin-sidebar {
+    width: 236px;
+    flex-shrink: 0;
+    background-color: var(--ws-white);
+    border-right: 1px solid var(--ws-border);
+    padding: 18px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
     top: 0;
-    left: 0;
-    bottom: 0;
-    width: min(296px, 86vw);
-    transform: translateX(-105%);
-    transition: transform var(--dur-fast) var(--ease-ui);
-  }
-  .admin-sidebar.is-open {
-    transform: translateX(0);
-  }
+    height: 100dvh;
+    overflow-y: auto;
+    transition: width 0.2s ease;
 }
 
 .sidebar-top {
-  padding: var(--sp-5) var(--sp-4) var(--sp-3);
-  border-bottom: 1px solid var(--color-driftwood);
-  background: var(--color-corten);
-  color: var(--color-sandstone);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 6px 16px;
+    border-bottom: 1px solid var(--ws-cream-soft);
+    margin-bottom: 10px;
 }
+
 .sidebar-brand {
-  color: var(--color-sandstone);
-  text-decoration: none;
-  min-width: 0;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
 }
-.sidebar-brand:hover { text-decoration: none; }
+
 .sidebar-brand__wordmark {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  line-height: 1.05;
-  display: block;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ws-maroon);
+    text-transform: capitalize;
+    letter-spacing: -0.2px;
 }
+
 .sidebar-brand__sub {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.9;
-}
-.sidebar-collapse-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(248, 244, 233, 0.55);
-  background: transparent;
-  color: var(--color-sandstone);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.sidebar-collapse-btn:hover {
-  background: var(--color-bordeaux);
-}
-@media (max-width: 980px) {
-  .sidebar-collapse-btn--desktop { display: none; }
-}
-.sidebar-close-mobile {
-  display: none;
-}
-@media (max-width: 980px) {
-  .sidebar-close-mobile {
-    display: inline-flex;
-    min-height: 36px;
-    padding: 4px 12px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--color-sandstone);
-    background: transparent;
-    color: var(--color-sandstone);
-    font-size: 0.78rem;
+    font-size: 11px;
     font-weight: 600;
-  }
+    color: var(--ws-muted);
+    margin-top: 2px;
+}
+
+.sidebar-collapse-btn {
+    background-color: var(--ws-cream-canvas);
+    border: 1px solid var(--ws-border);
+    color: var(--ws-ink);
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.sidebar-close-mobile {
+    display: none;
+    background: var(--ws-cream-soft);
+    border: 1px solid var(--ws-border);
+    color: var(--ws-ink);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .sidebar-nav {
-  padding: var(--sp-4) var(--sp-3);
-  flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
-.sidebar-group {
-  margin-bottom: var(--sp-4);
-}
+
 .sidebar-group__label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-smoke);
-  padding: 4px 12px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ws-muted);
+    padding: 0 10px 4px;
 }
+
 .sidebar-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
+
 .sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: var(--radius-input);
-  color: var(--color-espresso);
-  font-size: 0.88rem;
-  font-weight: 500;
-  border: 1px solid transparent;
-  text-decoration: none;
-  transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ws-ink);
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
-.sidebar-link:hover {
-  background: var(--color-sandstone);
-  text-decoration: none;
-}
-.sidebar-link--active {
-  background: var(--color-corten-tint);
-  color: var(--color-bordeaux);
-  font-weight: 700;
-  border-color: #e4bdb0;
-}
+
 .sidebar-link__icon {
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.sidebar-link__label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ws-muted);
+    flex-shrink: 0;
 }
 
+.sidebar-link:hover {
+    background-color: var(--ws-cream-canvas);
+}
+
+.sidebar-link--active {
+    background-color: var(--ws-sage) !important;
+    color: var(--ws-green) !important;
+    font-weight: 700 !important;
+}
+
+.sidebar-link--active .sidebar-link__icon {
+    color: var(--ws-green);
+}
+
+/* Kartu Profil & Logout di Bawah Sidebar */
 .sidebar-foot {
-  padding: var(--sp-4);
-  border-top: 1px solid var(--color-driftwood);
-  background: var(--color-sandstone);
-}
-.sidebar-user {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--color-espresso);
-}
-.sidebar-role {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--color-smoke);
-  text-transform: uppercase;
-  margin-bottom: var(--sp-3);
+    margin-top: 16px;
+    padding: 12px;
+    background-color: var(--ws-cream-soft);
+    border-radius: 12px;
 }
 
-/* Collapsed Desktop Rail State */
+.sidebar-user {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ws-ink);
+}
+
+.sidebar-role {
+    font-size: 11px;
+    color: var(--ws-muted);
+    margin: 2px 0 10px;
+}
+
+/* State Sidebar Diringkas (Collapse Desktop) */
+.admin-shell.is-collapsed .admin-sidebar {
+    width: 72px;
+    padding-inline: 10px;
+}
+
 .admin-shell.is-collapsed .sidebar-brand,
 .admin-shell.is-collapsed .sidebar-group__label,
 .admin-shell.is-collapsed .sidebar-link__label,
 .admin-shell.is-collapsed .sidebar-user,
 .admin-shell.is-collapsed .sidebar-role {
-  display: none;
+    display: none;
 }
-.admin-shell.is-collapsed .sidebar-top {
-  justify-content: center;
-  padding: var(--sp-4) var(--sp-2);
-}
+
 .admin-shell.is-collapsed .sidebar-link {
-  justify-content: center;
-  padding: 10px;
-}
-.admin-shell.is-collapsed .sidebar-foot {
-  padding: var(--sp-3) var(--sp-2);
+    justify-content: center;
+    padding: 10px;
 }
 
-/* Main Content Area */
+.admin-shell.is-collapsed .sidebar-collapse-btn svg {
+    transform: rotate(180deg);
+}
+
 .admin-main {
-  padding: var(--sp-6) var(--sp-8) var(--sp-10);
-  min-width: 0;
-}
-@media (max-width: 720px) {
-  .admin-main { padding: var(--sp-4) var(--sp-4) var(--sp-8); }
+    flex: 1;
+    min-width: 0;
+    padding: 22px 26px 44px;
 }
 
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  margin-bottom: var(--sp-6);
-  padding-bottom: var(--sp-4);
-  border-bottom: 1px solid var(--color-driftwood);
-}
-.page-head__sub {
-  margin: 6px 0 0;
-  font-size: 0.9rem;
-  color: var(--color-smoke);
-}
-.page-head__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* ==========================================================================
+   4. ALERTS & FILTER BAR & FORMS
+   ========================================================================== */
+.alert {
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
 }
 
-/* Metric Strip (Decision-First Hierarchy, No Invented Deltas) */
+.alert--ok {
+    background-color: var(--ws-sage);
+    border: 1px solid var(--ws-sage-border);
+    color: var(--ws-green);
+}
+
+.alert--err {
+    background-color: var(--ws-maroon-soft);
+    border: 1px solid var(--ws-maroon);
+    color: var(--ws-maroon);
+}
+
+.alert--warn {
+    background-color: var(--ws-warn-bg);
+    border: 1px solid var(--ws-warn-border);
+    color: var(--ws-warn-ink);
+}
+
+.alert ul {
+    margin: 4px 0 0 18px;
+    padding: 0;
+}
+
+.filter-bar {
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.filter-bar .form-group {
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 175px;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ws-ink);
+    margin-bottom: 5px;
+}
+
+.form-label .req {
+    color: var(--ws-maroon);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--ws-ink);
+    background-color: var(--ws-cream-canvas);
+    border: 1px solid var(--ws-border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    background-color: var(--ws-white);
+    border-color: var(--ws-green);
+}
+
+.form-help {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ws-muted);
+    margin-top: 4px;
+}
+
+.form-error {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ws-maroon);
+    margin-top: 4px;
+}
+
+/* ==========================================================================
+   5. METRIC CARDS & DASHBOARD CHARTS (Kartu 1 Hijau, Kartu 2-4 Putih)
+   ========================================================================== */
 .metric-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: var(--sp-4);
-  margin-bottom: var(--sp-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
 }
+
 .metric-card {
-  background: var(--color-bone);
-  border: 1px solid var(--color-driftwood);
-  border-radius: var(--radius-card);
-  padding: var(--sp-5);
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-radius: 14px;
+    padding: 16px 18px;
 }
-.metric-card--primary {
-  background: var(--color-corten);
-  border-color: var(--color-corten);
-  color: var(--color-sandstone);
-}
+
 .metric-card__label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-smoke);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ws-muted);
+    margin-bottom: 6px;
 }
-.metric-card--primary .metric-card__label {
-  color: var(--color-sandstone);
-}
+
 .metric-card__val {
-  margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 1.55rem;
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--color-espresso);
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--ws-maroon);
+    line-height: 1.2;
+    margin-bottom: 6px;
 }
-.metric-card--primary .metric-card__val {
-  color: var(--color-bone);
-}
+
 .metric-card__hint {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: var(--color-smoke);
+    font-size: 11.5px;
+    color: var(--ws-muted);
 }
+
+.metric-card--primary {
+    background-color: var(--ws-green);
+    border-color: var(--ws-green);
+    color: #FFFFFF;
+}
+
+.metric-card--primary .metric-card__label {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.metric-card--primary .metric-card__val {
+    color: #FFFFFF;
+}
+
 .metric-card--primary .metric-card__hint {
-  color: var(--color-sandstone);
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 600;
 }
 
-/* Dashboard Two-Column Panels */
 .panel-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-5);
-  margin-bottom: var(--sp-6);
-}
-@media (max-width: 1080px) {
-  .panel-grid-2 { grid-template-columns: 1fr; }
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
 }
 
-/* Accessible Horizontal Bar Chart (UI/UX Pro Max §10) */
+.ws-card {
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.ws-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ws-cream-soft);
+}
+
+.ws-card__title {
+    margin: 0;
+    font-family: inherit !important;
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+    color: var(--ws-maroon) !important;
+}
+
+/* Horizontal Bar Chart */
 .bar-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
+
 .bar-row__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 0.84rem;
-  margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    margin-bottom: 4px;
 }
+
 .bar-row__name {
-  font-weight: 600;
-  color: var(--color-espresso);
+    font-weight: 700;
+    color: var(--ws-ink);
 }
+
 .bar-row__val {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--color-smoke);
-  white-space: nowrap;
+    font-size: 12px;
+    color: var(--ws-muted);
 }
+
 .bar-row__track {
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-sandstone-tint);
-  border: 1px solid var(--color-driftwood);
-  overflow: hidden;
+    height: 10px;
+    background-color: var(--ws-cream-canvas);
+    border-radius: 999px;
+    overflow: hidden;
 }
+
 .bar-row__fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--color-corten);
+    height: 100%;
+    background-color: var(--ws-green);
+    border-radius: 999px;
 }
+
 .bar-row__fill--espresso {
-  background: var(--color-espresso);
+    background-color: var(--ws-maroon);
 }
 
-/* QR Print Card */
-.qr-card-print {
-  max-width: 380px;
-  margin: 0 auto;
-  background: var(--color-bone);
-  border: 1.5px solid var(--color-corten);
-  border-radius: var(--radius-card);
-  padding: var(--sp-6);
-  text-align: center;
-}
-.qr-card-print__svg {
-  display: inline-block;
-  padding: 14px;
-  background: var(--color-bone);
-  border: 1px solid var(--color-driftwood-strong);
-  border-radius: var(--radius-input);
-  margin: var(--sp-4) 0;
+/* ==========================================================================
+   6. TABLES (Header Hijau Tua #1E5631 berteks Putih seperti Figma)
+   ========================================================================== */
+.table-wrap {
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-radius: 14px;
+    overflow-x: auto;
+    margin-bottom: 16px;
 }
 
-/* Thumbnails (Square edges per DESIGN.md) */
+.ws-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.ws-table thead th {
+    background-color: var(--ws-green) !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 11px 14px;
+    white-space: nowrap;
+}
+
+.ws-table thead th.num {
+    text-align: right;
+}
+
+.ws-table tbody td {
+    padding: 12px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--ws-cream-soft);
+    vertical-align: middle;
+}
+
+.ws-table tbody tr:hover td {
+    background-color: #FAF8F2;
+}
+
+.ws-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
 .menu-thumb {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border: 1px solid var(--color-driftwood);
-  border-radius: var(--radius-photo);
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--ws-border);
+    display: block;
+}
+
+.table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Badges Status */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge--ok {
+    background-color: var(--ws-sage);
+    color: var(--ws-green);
+}
+
+.badge--warn {
+    background-color: var(--ws-warn-bg);
+    color: var(--ws-warn-ink);
+}
+
+.badge--err {
+    background-color: var(--ws-maroon-soft);
+    color: var(--ws-maroon);
+}
+
+.badge--neutral {
+    background-color: var(--ws-cream-soft);
+    color: var(--ws-ink);
+}
+
+.badge--corten,
+.badge--espresso {
+    background-color: var(--ws-maroon-soft);
+    color: var(--ws-maroon);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--ws-muted);
+    font-size: 13px;
+}
+
+.empty-state__title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ws-ink);
+}
+
+.empty-state__text {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ws-muted);
+}
+
+/* ==========================================================================
+   7. HALAMAN LOGIN STAF (Split layout proyek + Palet Figma)
+   ========================================================================== */
+.auth-split {
+    min-height: 100dvh;
+    border-top: 4px solid var(--ws-maroon);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background-color: var(--ws-cream-canvas);
+}
+
+.auth-brand {
+    background-color: var(--ws-maroon);
+    color: #FFFFFF;
+    padding: 44px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-brand .ws-eyebrow {
+    color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.auth-brand__wordmark {
+    margin: 4px 0 12px;
+    font-size: 30px;
+    font-weight: 800;
+    text-transform: capitalize;
+    color: #FFFFFF;
+}
+
+.auth-brand__tagline {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 400px;
+}
+
+.auth-brand__art path {
+    stroke: rgba(255, 255, 255, 0.75);
+}
+
+.auth-brand__meta {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.auth-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    background-color: var(--ws-cream-canvas);
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--ws-white);
+    border: 1px solid var(--ws-border);
+    border-radius: 16px;
+    padding: 28px 26px;
+}
+
+.auth-box .ws-display-title {
+    color: var(--ws-green) !important;
+}
+
+.role-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0 18px;
+}
+
+.role-tab {
+    padding: 9px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--ws-maroon);
+    background-color: var(--ws-white);
+    color: var(--ws-maroon);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.role-tab[aria-pressed="true"] {
+    background-color: var(--ws-green);
+    border-color: var(--ws-green);
+    color: #FFFFFF;
+}
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap .form-input {
+    padding-right: 76px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ws-muted);
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   8. RESPONSIVE MOBILE
+   ========================================================================== */
+@media (max-width: 980px) {
+    .admin-mobile-bar {
+        display: flex;
+    }
+
+    .admin-shell {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+    }
+
+    .admin-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .sidebar-collapse-btn--desktop {
+        display: none;
+    }
+
+    .sidebar-close-mobile {
+        display: inline-block;
+    }
+
+    .panel-grid-2 {
+        grid-template-columns: 1fr !important;
+    }
+
+    .auth-split {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand {
+        display: none;
+    }
 }

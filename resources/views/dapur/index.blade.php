@@ -20,10 +20,6 @@
 
             <nav class="ws-topbar__nav" aria-label="Navigasi Dapur">
                 <a href="{{ route('dapur.antrean.index') }}" class="ws-topbar__link ws-topbar__link--active">Layar Dapur</a>
-                @if (auth()->check() && in_array(auth()->user()->role, ['dapur_barista', 'owner'], true))
-                    <a href="{{ route('stok.bahan-baku.index') }}" class="ws-topbar__link">Bahan Baku</a>
-                    <a href="{{ route('stok.mutasi.index') }}" class="ws-topbar__link">Mutasi Stok</a>
-                @endif
                 @if (auth()->check() && auth()->user()->role === 'kasir')
                     <a href="{{ route('kasir.dashboard') }}" class="ws-topbar__link">Kembali ke Kasir</a>
                 @elseif (auth()->check() && auth()->user()->role === 'owner')

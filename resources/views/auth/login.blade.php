@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk Staf &amp; Admin | Warkop Soeharto</title>
     @include('partials.design-head')
+    @include('partials.design-head')
+<link rel="stylesheet" href="{{ asset('css/admin-web.css') }}">
 </head>
 <body>
     <a href="#login-main" class="skip-link">Langsung ke formulir masuk</a>
