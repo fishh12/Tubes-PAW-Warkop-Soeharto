@@ -3,225 +3,381 @@
 @section('title', 'Dashboard POS Kasir')
 
 @section('content')
-<section>
-    <h2>Status Shift Kasir</h2>
+@php
+    $statusLabel = [
+        'menunggu_pembayaran' => ['Menunggu Dibayar', 'badge--warn'],
+        'dibayar'             => ['Dibayar', 'badge--corten'],
+        'diproses'            => ['Diproses', 'badge--warn'],
+        'siap'                => ['Siap Diambil', 'badge--ok'],
+        'selesai'             => ['Selesai', 'badge--ok'],
+        'dibatalkan'          => ['Dibatalkan', 'badge--err'],
+    ];
+    $cartCount = collect($cart)->sum('jumlah');
+@endphp
+
+{{-- Status Shift Kasir --}}
+<section @class(['shift-bar', 'shift-bar--warn' => ! $shiftAktif]) aria-label="Status shift kasir">
     @if ($shiftAktif)
-        <p>
-            <strong>Shift Aktif:</strong> ID #{{ $shiftAktif->id }} (Status: BUKA) |
-            <strong>Waktu Buka:</strong> {{ $shiftAktif->waktu_buka }} |
-            <strong>Modal Awal:</strong> Rp {{ number_format($shiftAktif->modal_awal, 0, ',', '.') }}
-        </p>
+        <div class="shift-bar__meta">
+            <span class="badge badge--ok">Shift Buka</span>
+            <span>ID <strong class="ws-mono">#{{ $shiftAktif->id }}</strong></span>
+            <span>Dibuka: <strong class="ws-mono">{{ $shiftAktif->waktu_buka }}</strong></span>
+            <span>Modal Awal: <strong class="ws-mono">Rp {{ number_format($shiftAktif->modal_awal, 0, ',', '.') }}</strong></span>
+        </div>
+        <a href="{{ route('shift.show', $shiftAktif->id) }}" class="btn btn--outline btn--sm">Kelola / Tutup Shift</a>
     @else
-        <div role="alert">
-            <strong>Peringatan:</strong> Belum ada shift kasir berstatus <code>buka</code> untuk cabang ini. Kasir tetap dapat mencatat pesanan, tetapi konfirmasi pembayaran membutuhkan shift yang sedang buka.
+        <div class="shift-bar__meta">
+            <span class="badge badge--warn">Shift Belum Dibuka</span>
+            <span>Buka shift terlebih dahulu agar Anda dapat memverifikasi pembayaran pelanggan.</span>
+        </div>
+        <a href="{{ route('shift.create') }}" class="btn btn--primary btn--sm">Buka Shift Sekarang</a>
+    @endif
+</section>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: var(--sp-4);">
+    <div>
+        <p class="ws-eyebrow">Meja Kasir &amp; Verifikasi Pembayaran</p>
+        <h1 class="ws-display-title">Workspace POS Kasir</h1>
+    </div>
+    <a href="{{ route('kasir.dashboard') }}" class="btn btn--ghost btn--sm">Muat Ulang Antrean</a>
+</div>
+
+{{-- Tab Navigasi Workspace Kasir --}}
+<div class="pos-tabs" role="tablist" aria-label="Bagian operasional kasir">
+    <button type="button" class="pos-tab" role="tab" id="tab-antrean" aria-controls="panel-antrean" aria-selected="{{ $cartCount === 0 ? 'true' : 'false' }}">
+        Pembayaran Masuk
+        <span class="pos-tab__count">{{ $tagihanMenunggu->count() }}</span>
+    </button>
+    <button type="button" class="pos-tab" role="tab" id="tab-semua" aria-controls="panel-semua" aria-selected="false">
+        Semua Pesanan Hari Ini
+        <span class="pos-tab__count">{{ $semuaPesananHariIni->count() }}</span>
+    </button>
+    <button type="button" class="pos-tab" role="tab" id="tab-walkin" aria-controls="panel-walkin" aria-selected="{{ $cartCount > 0 ? 'true' : 'false' }}">
+        Order Walk-in Kasir
+        <span class="pos-tab__count">{{ $cartCount }}</span>
+    </button>
+    <button type="button" class="pos-tab" role="tab" id="tab-riwayat" aria-controls="panel-riwayat" aria-selected="false">
+        Riwayat Transaksi
+        <span class="pos-tab__count">{{ $riwayatLunasHariIni->count() }}</span>
+    </button>
+</div>
+
+{{-- PANEL 1: Antrean Pembayaran Masuk --}}
+<section id="panel-antrean" role="tabpanel" aria-labelledby="tab-antrean" @if($cartCount > 0) hidden @endif>
+    @if ($tagihanMenunggu->isEmpty())
+        <div class="ws-card empty-state">
+            <h2 class="empty-state__title">Tidak Ada Tagihan Menunggu</h2>
+            <p class="empty-state__text">Semua pesanan QR meja dan kasir sudah diverifikasi. Pesanan baru akan tampil di sini saat pelanggan checkout.</p>
+            <button type="button" class="btn btn--outline" onclick="switchPosTab('tab-walkin')">Buat Pesanan Walk-in</button>
+        </div>
+    @else
+        <div class="queue-grid">
+            @foreach ($tagihanMenunggu as $tagihan)
+                <article class="queue-card">
+                    <div class="queue-card__top">
+                        <div>
+                            <div class="queue-card__num">{{ $tagihan->no_antrean }}</div>
+                            <div class="queue-card__code">{{ $tagihan->no_pesanan }}</div>
+                        </div>
+                        <span class="badge {{ $tagihan->asal_pesanan === 'qr_meja' ? 'badge--corten' : 'badge--neutral' }}">
+                            {{ $tagihan->asal_pesanan === 'qr_meja' ? 'QR Meja' : 'Walk-in' }}
+                        </span>
+                    </div>
+
+                    <div>
+                        <div class="queue-card__customer">{{ $tagihan->nama_pelanggan }}</div>
+                        <div class="queue-card__meta">
+                            {{ $tagihan->nomor_meja ? 'Meja ' . $tagihan->nomor_meja . ' (' . ucfirst($tagihan->area_meja) . ')' : 'Takeaway / Tanpa Meja' }}
+                            &middot; {{ $tagihan->total_porsi }} porsi
+                        </div>
+                        <div class="queue-card__meta ws-mono">Masuk: {{ \Carbon\Carbon::parse($tagihan->waktu_pesan)->format('H:i') }}</div>
+                    </div>
+
+                    <div class="queue-card__foot">
+                        <span class="queue-card__total">Rp {{ number_format($tagihan->total_tagihan, 0, ',', '.') }}</span>
+                        <a href="{{ route('kasir.pesanan.bayar', $tagihan->pesanan_id) }}" class="btn btn--primary btn--sm">
+                            Verifikasi Bayar
+                        </a>
+                    </div>
+                </article>
+            @endforeach
         </div>
     @endif
 </section>
 
-<hr>
+{{-- PANEL 2: Semua Pesanan Hari Ini (Semua Status) --}}
+<section id="panel-semua" role="tabpanel" aria-labelledby="tab-semua" hidden>
+    <div class="status-filter-row" role="group" aria-label="Filter status pesanan">
+        <button type="button" class="btn btn--espresso btn--sm status-filter-btn" data-status="all" aria-pressed="true">Semua ({{ $semuaPesananHariIni->count() }})</button>
+        <button type="button" class="btn btn--ghost btn--sm status-filter-btn" data-status="menunggu_pembayaran" aria-pressed="false">Menunggu Dibayar</button>
+        <button type="button" class="btn btn--ghost btn--sm status-filter-btn" data-status="dibayar" aria-pressed="false">Dibayar</button>
+        <button type="button" class="btn btn--ghost btn--sm status-filter-btn" data-status="diproses" aria-pressed="false">Diproses</button>
+        <button type="button" class="btn btn--ghost btn--sm status-filter-btn" data-status="siap" aria-pressed="false">Siap</button>
+        <button type="button" class="btn btn--ghost btn--sm status-filter-btn" data-status="selesai" aria-pressed="false">Selesai</button>
+        <button type="button" class="btn btn--ghost btn--sm status-filter-btn" data-status="dibatalkan" aria-pressed="false">Dibatalkan</button>
+    </div>
 
-<section>
-    <h2>Antrean Tagihan Menunggu Pembayaran ({{ $tagihanMenunggu->count() }})</h2>
-    <table border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>
-                <th>No. Antrean</th>
-                <th>No. Pesanan</th>
-                <th>Asal</th>
-                <th>Meja</th>
-                <th>Nama Pelanggan</th>
-                <th>Waktu Pesan</th>
-                <th>Total Tagihan</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($tagihanMenunggu as $tagihan)
+    <div class="table-wrap">
+        <table class="ws-table">
+            <thead>
                 <tr>
-                    <td><strong>{{ $tagihan->no_antrean }}</strong></td>
-                    <td>{{ $tagihan->no_pesanan }}</td>
-                    <td>{{ $tagihan->asal_pesanan === 'qr_meja' ? 'Scan QR Meja' : 'Kasir Walk-in' }}</td>
-                    <td>{{ $tagihan->nomor_meja ?? 'Takeaway / Tanpa Meja' }}</td>
-                    <td>{{ $tagihan->nama_pelanggan }}</td>
-                    <td>{{ $tagihan->waktu_pesan }}</td>
-                    <td><strong>Rp {{ number_format($tagihan->total_tagihan, 0, ',', '.') }}</strong></td>
-                    <td>
-                        <a href="{{ route('kasir.pesanan.bayar', $tagihan->pesanan_id) }}">Proses Bayar / Detail</a>
-                    </td>
+                    <th>Antrean &amp; Kode</th>
+                    <th>Pelanggan &amp; Meja</th>
+                    <th>Jam</th>
+                    <th>Metode</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
                 </tr>
-            @empty
-                <tr>
-                    <td colspan="8">Tidak ada pesanan yang menunggu pembayaran saat ini.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody id="all-orders-body">
+                @forelse ($semuaPesananHariIni as $ord)
+                    @php
+                        [$stText, $stClass] = $statusLabel[$ord->status] ?? [$ord->status, 'badge--neutral'];
+                    @endphp
+                    <tr data-order-status="{{ $ord->status }}">
+                        <td>
+                            <strong class="ws-mono">{{ $ord->no_antrean }}</strong><br>
+                            <span class="ws-mono" style="font-size: 0.76rem; color: var(--color-smoke);">{{ $ord->no_pesanan }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ $ord->nama_pelanggan }}</strong><br>
+                            <span style="font-size: 0.78rem; color: var(--color-smoke);">
+                                {{ $ord->nomor_meja ? 'Meja ' . $ord->nomor_meja : 'Takeaway' }}
+                            </span>
+                        </td>
+                        <td class="num">{{ \Carbon\Carbon::parse($ord->waktu_pesan)->format('H:i') }}</td>
+                        <td>
+                            @if ($ord->metode_bayar === 'tunai')
+                                Tunai
+                            @elseif ($ord->metode_bayar === 'qris_statis')
+                                QRIS Statis
+                            @else
+                                <span style="color: var(--color-smoke);">Belum dibayar</span>
+                            @endif
+                        </td>
+                        <td class="num">Rp {{ number_format($ord->total_tagihan, 0, ',', '.') }}</td>
+                        <td><span class="badge {{ $stClass }}">{{ $stText }}</span></td>
+                        <td>
+                            @if ($ord->status === 'menunggu_pembayaran')
+                                <a href="{{ route('kasir.pesanan.bayar', $ord->pesanan_id) }}" class="btn btn--primary btn--sm">Bayar</a>
+                            @elseif ($ord->status !== 'dibatalkan')
+                                <a href="{{ route('kasir.pesanan.struk', $ord->pesanan_id) }}" class="btn btn--outline btn--sm">Struk</a>
+                            @else
+                                <span style="font-size: 0.78rem; color: var(--color-smoke);">{{ $ord->catatan ?: 'Batal' }}</span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="empty-state">Belum ada pesanan masuk hari ini.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </section>
 
-<hr>
+{{-- PANEL 3: Buat Pesanan Walk-in Kasir --}}
+<section id="panel-walkin" role="tabpanel" aria-labelledby="tab-walkin" @if($cartCount === 0) hidden @endif>
+    <div class="pos-split">
+        <div>
+            @foreach ($kategoriList as $kategori)
+                @if ($kategori->menu->isNotEmpty())
+                    <div style="margin-bottom: var(--sp-6);">
+                        <h2 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--color-corten); margin: 0 0 var(--sp-3);">
+                            {{ $kategori->nama_kategori }}
+                        </h2>
+                        <div class="pos-menu-grid">
+                            @foreach ($kategori->menu as $menu)
+                                <article @class(['pos-menu-item', 'pos-menu-item--soldout' => ! $menu->tersedia])>
+                                    <div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;">
+                                        <strong style="font-size: 0.94rem;">{{ $menu->nama_menu }}</strong>
+                                        @if (! $menu->tersedia)
+                                            <span class="badge badge--err">Habis</span>
+                                        @endif
+                                    </div>
+                                    <div class="ws-mono" style="font-weight: 600; color: var(--color-corten-deep); font-size: 0.9rem;">
+                                        Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                                    </div>
 
-<section>
-    <h2>Buat Pesanan Baru (Kasir Walk-in)</h2>
-
-    <article>
-        <h3>1. Pilih Menu</h3>
-        @foreach ($kategoriList as $kategori)
-            @if ($kategori->menu->isNotEmpty())
-                <h4>{{ $kategori->nama_kategori }}</h4>
-                <table border="1" cellpadding="6" cellspacing="0">
-                    <thead>
-                        <tr>
-                            <th>Menu</th>
-                            <th>Harga</th>
-                            <th>Status</th>
-                            <th>Tambah</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($kategori->menu as $menu)
-                            <tr>
-                                <td>{{ $menu->nama_menu }}</td>
-                                <td>Rp {{ number_format($menu->harga, 0, ',', '.') }}</td>
-                                <td>{{ $menu->tersedia ? 'Tersedia' : 'Habis' }}</td>
-                                <td>
                                     @if ($menu->tersedia)
-                                        <form method="POST" action="{{ route('kasir.pos.cart.add') }}">
+                                        <form method="POST" action="{{ route('kasir.pos.cart.add') }}" style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
                                             @csrf
                                             <input type="hidden" name="menu_id" value="{{ $menu->id }}">
-                                            <input type="number" name="jumlah" value="1" min="1" max="50" required>
-                                            <input type="text" name="catatan_item" placeholder="Catatan item (opsional)" maxlength="150">
-                                            <button type="submit">+ Tambah</button>
+                                            <div style="display: flex; gap: 6px;">
+                                                <label for="pos-qty-{{ $menu->id }}" class="sr-only">Jumlah</label>
+                                                <input type="number" id="pos-qty-{{ $menu->id }}" name="jumlah" class="form-input ws-mono" style="width: 64px; min-height: 38px; padding: 6px;" value="1" min="1" max="50" required>
+                                                <label for="pos-note-{{ $menu->id }}" class="sr-only">Catatan</label>
+                                                <input type="text" id="pos-note-{{ $menu->id }}" name="catatan_item" class="form-input" style="flex: 1; min-height: 38px; padding: 6px 10px; font-size: 0.82rem;" placeholder="Catatan" maxlength="150">
+                                            </div>
+                                            <button type="submit" class="btn btn--outline btn--sm btn--full">+ Tambah</button>
                                         </form>
                                     @else
-                                        <button type="button" disabled>Habis</button>
+                                        <button type="button" class="btn btn--ghost btn--sm btn--full" disabled style="margin-top: auto;">Habis</button>
                                     @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        @endforeach
-    </article>
+                                </article>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            @endforeach
+        </div>
 
-    <article>
-        <h3>2. Keranjang Pesanan Kasir</h3>
-        @if (empty($cart))
-            <p>Keranjang kasir masih kosong.</p>
-        @else
-            <table border="1" cellpadding="6" cellspacing="0">
-                <thead>
-                    <tr>
-                        <th>Menu</th>
-                        <th>Harga</th>
-                        <th>Jumlah & Catatan</th>
-                        <th>Subtotal</th>
-                        <th>Hapus</th>
-                    </tr>
-                </thead>
-                <tbody>
+        <aside class="ws-card pos-checkout-sticky" aria-label="Keranjang walk-in kasir">
+            <div class="ws-card__head">
+                <h2 class="ws-card__title">Keranjang Walk-in</h2>
+                <span class="badge badge--corten ws-mono">{{ $cartCount }} item</span>
+            </div>
+
+            @if (empty($cart))
+                <p style="margin: 0; font-size: 0.88rem; color: var(--color-smoke);">
+                    Tambahkan menu di sebelah kiri untuk membuat pesanan langsung di kasir.
+                </p>
+            @else
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--sp-4);">
                     @foreach ($cart as $item)
-                        <tr>
-                            <td>{{ $item['nama_menu'] }}</td>
-                            <td>Rp {{ number_format($item['harga'], 0, ',', '.') }}</td>
-                            <td>
-                                <form method="POST" action="{{ route('kasir.pos.cart.update') }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="menu_id" value="{{ $item['menu_id'] }}">
-                                    <input type="number" name="jumlah" value="{{ $item['jumlah'] }}" min="0" max="50" required>
-                                    <input type="text" name="catatan_item" value="{{ $item['catatan_item'] }}" placeholder="Catatan item" maxlength="150">
-                                    <button type="submit">Ubah</button>
-                                </form>
-                            </td>
-                            <td>Rp {{ number_format($item['harga'] * $item['jumlah'], 0, ',', '.') }}</td>
-                            <td>
-                                <form method="POST" action="{{ route('kasir.pos.cart.remove', $item['menu_id']) }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit">Hapus</button>
-                                </form>
-                            </td>
-                        </tr>
+                        <div style="padding-bottom: 10px; border-bottom: 1px solid var(--color-driftwood);">
+                            <div style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+                                <strong style="font-size: 0.9rem;">{{ $item['nama_menu'] }}</strong>
+                                <span class="ws-mono" style="font-weight: 600; color: var(--color-corten-deep);">Rp {{ number_format($item['harga'] * $item['jumlah'], 0, ',', '.') }}</span>
+                            </div>
+                            <form method="POST" action="{{ route('kasir.pos.cart.update') }}" style="display: flex; gap: 6px; align-items: center;">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="menu_id" value="{{ $item['menu_id'] }}">
+                                <input type="number" name="jumlah" class="form-input ws-mono" style="width: 64px; min-height: 36px; padding: 4px 6px;" value="{{ $item['jumlah'] }}" min="0" max="50" required aria-label="Jumlah {{ $item['nama_menu'] }}">
+                                <input type="text" name="catatan_item" class="form-input" style="flex: 1; min-height: 36px; padding: 4px 8px; font-size: 0.8rem;" value="{{ $item['catatan_item'] }}" placeholder="Catatan" maxlength="150" aria-label="Catatan {{ $item['nama_menu'] }}">
+                                <button type="submit" class="btn btn--ghost btn--sm">Ubah</button>
+                            </form>
+                            <form method="POST" action="{{ route('kasir.pos.cart.remove', $item['menu_id']) }}" style="margin-top: 6px; text-align: right;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn--danger btn--sm" style="min-height: 28px; padding: 2px 10px;">Hapus</button>
+                            </form>
+                        </div>
                     @endforeach
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th colspan="3">Total Tagihan</th>
-                        <th colspan="2">Rp {{ number_format($totalCart, 0, ',', '.') }}</th>
-                    </tr>
-                </tfoot>
-            </table>
+                </div>
 
-            <h4>Simpan & Lanjut ke Pembayaran</h4>
-            <form method="POST" action="{{ route('kasir.pos.order.store') }}">
-                @csrf
-                <div>
-                    <label for="nama_pelanggan">Nama Pelanggan *</label>
-                    <input type="text" id="nama_pelanggan" name="nama_pelanggan" value="{{ old('nama_pelanggan') }}" placeholder="Nama pelanggan" required>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-radius: var(--radius-input); background: var(--color-sandstone-tint); margin-bottom: var(--sp-4);">
+                    <strong>Total Tagihan</strong>
+                    <span class="ws-mono" style="font-size: 1.2rem; font-weight: 600; color: var(--color-corten-deep);">Rp {{ number_format($totalCart, 0, ',', '.') }}</span>
                 </div>
-                <div>
-                    <label for="meja_id">Nomor Meja (Opsional — kosongkan jika Takeaway)</label>
-                    <select id="meja_id" name="meja_id">
-                        <option value="">-- Takeaway / Tanpa Meja --</option>
-                        @foreach ($mejaList as $meja)
-                            <option value="{{ $meja->id }}" {{ old('meja_id') == $meja->id ? 'selected' : '' }}>
-                                Meja {{ $meja->nomor_meja }} ({{ strtoupper($meja->area) }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="catatan">Catatan Pesanan (Opsional)</label>
-                    <textarea id="catatan" name="catatan" rows="2">{{ old('catatan') }}</textarea>
-                </div>
-                <div>
-                    <button type="submit">Simpan Pesanan & Lanjut Bayar</button>
-                </div>
-            </form>
-        @endif
-    </article>
+
+                <form method="POST" action="{{ route('kasir.pos.order.store') }}">
+                    @csrf
+                    <div class="form-group">
+                        <label for="nama_pelanggan" class="form-label">Nama Pelanggan <span class="req">*</span></label>
+                        <input type="text" id="nama_pelanggan" name="nama_pelanggan" class="form-input" value="{{ old('nama_pelanggan') }}" placeholder="Nama pelanggan" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="meja_id" class="form-label">Nomor Meja (Opsional)</label>
+                        <select id="meja_id" name="meja_id" class="form-select">
+                            <option value="">Takeaway / Tanpa Meja</option>
+                            @foreach ($mejaList as $meja)
+                                <option value="{{ $meja->id }}" @selected(old('meja_id') == $meja->id)>
+                                    Meja {{ $meja->nomor_meja }} ({{ ucfirst($meja->area) }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="catatan" class="form-label">Catatan Pesanan</label>
+                        <textarea id="catatan" name="catatan" class="form-textarea" rows="2" placeholder="Opsional">{{ old('catatan') }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full">Simpan &amp; Lanjut Verifikasi Bayar</button>
+                </form>
+            @endif
+        </aside>
+    </div>
 </section>
 
-<hr>
-
-<section>
-    <h2>Riwayat Pembayaran Lunas Hari Ini</h2>
-    <table border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>
-                <th>Waktu Bayar</th>
-                <th>No. Pesanan</th>
-                <th>No. Antrean</th>
-                <th>Pelanggan</th>
-                <th>Metode</th>
-                <th>Total Tagihan</th>
-                <th>Dibayar</th>
-                <th>Kembalian</th>
-                <th>Struk</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($riwayatLunasHariIni as $bayar)
+{{-- PANEL 4: Riwayat Transaksi Lunas Hari Ini --}}
+<section id="panel-riwayat" role="tabpanel" aria-labelledby="tab-riwayat" hidden>
+    <div class="table-wrap">
+        <table class="ws-table">
+            <thead>
                 <tr>
-                    <td>{{ $bayar->waktu_bayar }}</td>
-                    <td>{{ $bayar->pesanan->no_pesanan }}</td>
-                    <td>{{ $bayar->pesanan->no_antrean }}</td>
-                    <td>{{ $bayar->pesanan->nama_pelanggan }}</td>
-                    <td>{{ $bayar->metode === 'tunai' ? 'Tunai' : 'QRIS Statis (' . ($bayar->akunPembayaran->nama_merchant ?? '-') . ')' }}</td>
-                    <td>Rp {{ number_format($bayar->jumlah_tagihan, 0, ',', '.') }}</td>
-                    <td>Rp {{ number_format($bayar->jumlah_bayar, 0, ',', '.') }}</td>
-                    <td>Rp {{ number_format($bayar->kembalian, 0, ',', '.') }}</td>
-                    <td>
-                        <a href="{{ route('kasir.pesanan.struk', $bayar->pesanan_id) }}">Lihat Struk</a>
-                    </td>
+                    <th>Waktu</th>
+                    <th>Kode Pesanan</th>
+                    <th>Pelanggan</th>
+                    <th>Metode</th>
+                    <th>Total</th>
+                    <th>Kasir</th>
+                    <th>Bukti / Ref</th>
+                    <th>Struk</th>
                 </tr>
-            @empty
-                <tr>
-                    <td colspan="9">Belum ada pembayaran lunas hari ini.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse ($riwayatLunasHariIni as $bayar)
+                    @php
+                        $tagihanVal = $bayar->nominal_tagihan ?? $bayar->jumlah_tagihan ?? 0;
+                        $refVal = $bayar->no_referensi ?? $bayar->referensi_pembayaran;
+                    @endphp
+                    <tr>
+                        <td class="num">{{ $bayar->waktu_bayar?->format('H:i') ?? $bayar->waktu_bayar }}</td>
+                        <td>
+                            <strong class="ws-mono">{{ $bayar->pesanan->no_antrean }}</strong><br>
+                            <span class="ws-mono" style="font-size: 0.76rem; color: var(--color-smoke);">{{ $bayar->pesanan->no_pesanan }}</span>
+                        </td>
+                        <td>{{ $bayar->pesanan->nama_pelanggan }}</td>
+                        <td>
+                            <span class="badge {{ $bayar->metode === 'tunai' ? 'badge--neutral' : 'badge--corten' }}">
+                                {{ $bayar->metode === 'tunai' ? 'Tunai' : 'QRIS (' . ($bayar->akunPembayaran->nama_merchant ?? 'Statis') . ')' }}
+                            </span>
+                        </td>
+                        <td class="num">Rp {{ number_format((float) $tagihanVal, 0, ',', '.') }}</td>
+                        <td>{{ $bayar->kasir->nama ?? '-' }}</td>
+                        <td class="ws-mono" style="font-size: 0.78rem;">{{ $refVal ?: 'Terverifikasi Kasir' }}</td>
+                        <td>
+                            <a href="{{ route('kasir.pesanan.struk', $bayar->pesanan_id) }}" class="btn btn--outline btn--sm">Lihat Struk</a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="8" class="empty-state">Belum ada transaksi terverifikasi hari ini.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+    const posTabs = document.querySelectorAll('.pos-tab');
+    const posPanels = document.querySelectorAll('[role="tabpanel"]');
+
+    function switchPosTab(tabId) {
+        posTabs.forEach((tab) => {
+            const active = tab.id === tabId;
+            tab.setAttribute('aria-selected', String(active));
+        });
+        posPanels.forEach((panel) => {
+            panel.hidden = panel.getAttribute('aria-labelledby') !== tabId;
+        });
+    }
+
+    posTabs.forEach((tab) => {
+        tab.addEventListener('click', () => switchPosTab(tab.id));
+    });
+
+    // Filter status di tab Semua Pesanan
+    const filterBtns = document.querySelectorAll('.status-filter-btn');
+    const orderRows = document.querySelectorAll('#all-orders-body tr[data-order-status]');
+    filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const st = btn.dataset.status;
+            filterBtns.forEach((b) => {
+                const on = b === btn;
+                b.setAttribute('aria-pressed', String(on));
+                b.className = on ? 'btn btn--espresso btn--sm status-filter-btn' : 'btn btn--ghost btn--sm status-filter-btn';
+            });
+            orderRows.forEach((row) => {
+                row.hidden = st !== 'all' && row.dataset.orderStatus !== st;
+            });
+        });
+    });
+</script>
+@endpush

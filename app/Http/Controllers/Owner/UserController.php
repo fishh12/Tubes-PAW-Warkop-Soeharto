@@ -13,12 +13,25 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $daftarUser = User::with('cabang')
+        $query = User::with('cabang')
             ->orderBy('role', 'asc')
-            ->orderBy('nama', 'asc')
-            ->get();
+            ->orderBy('nama', 'asc');
+
+        if ($request->filled('cari')) {
+            $cari = trim($request->string('cari'));
+            $query->where(function ($q) use ($cari) {
+                $q->where('nama', 'like', '%'.$cari.'%')
+                    ->orWhere('username', 'like', '%'.$cari.'%');
+            });
+        }
+
+        if ($request->filled('role') && in_array($request->role, ['owner', 'kasir', 'dapur_barista'], true)) {
+            $query->where('role', $request->role);
+        }
+
+        $daftarUser = $query->get();
 
         return view('owner.users.index', compact('daftarUser'));
     }
@@ -91,7 +104,7 @@ class UserController extends Controller
             'aktif' => ['required', 'boolean'],
         ]);
 
-        if ($user->id === Auth::id() && !$validated['aktif']) {
+        if ($user->id === Auth::id() && ! $validated['aktif']) {
             return back()->withInput()->with('error', 'Anda tidak dapat menonaktifkan akun yang sedang digunakan login.');
         }
 
@@ -109,7 +122,7 @@ class UserController extends Controller
             'aktif' => $validated['aktif'],
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $dataUpdate['password'] = $validated['password'];
         }
 
@@ -126,6 +139,32 @@ class UserController extends Controller
         ]);
 
         return redirect()->route('owner.users.index')->with('success', 'Data akun pengguna berhasil diperbarui.');
+    }
+
+    public function toggleAktif(User $user)
+    {
+        if ($user->id === Auth::id()) {
+            return redirect()->route('owner.users.index')->with('error', 'Anda tidak dapat menonaktifkan akun yang sedang digunakan login.');
+        }
+
+        $nilaiLama = json_encode($user->toArray());
+        $user->update([
+            'aktif' => ! $user->aktif,
+        ]);
+
+        LogAktivitas::create([
+            'user_id' => Auth::id(),
+            'aksi' => $user->aktif ? 'AKTIFKAN_USER' : 'NONAKTIFKAN_USER',
+            'nama_tabel' => 'users',
+            'record_id' => $user->id,
+            'nilai_lama' => $nilaiLama,
+            'nilai_baru' => json_encode($user->fresh()->toArray()),
+            'waktu_aksi' => now(),
+        ]);
+
+        return redirect()
+            ->route('owner.users.index')
+            ->with('success', 'Status akun '.$user->nama.' diubah menjadi '.($user->aktif ? 'Aktif.' : 'Nonaktif.'));
     }
 
     public function destroy(User $user)

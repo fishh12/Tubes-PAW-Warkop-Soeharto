@@ -1,0 +1,16 @@
+/* ==========================================================================
+   WARKOP SOEHARTO: MASTER CSS ENTRYPOINT (warkop-all.css)
+   Cukup panggil 1 file ini di Blade jika ingin memuat semua modul sekaligus:
+       <link rel="stylesheet" href="{{ asset('css/warkop-all.css') }}">
+   Atau panggil per peran:
+     - Pelanggan (HP App) : warkop-base.css + pelanggan-app.css
+     - Kasir (iPad/Laptop): warkop-base.css + kasir-pos.css
+     - Dapur (iPad/Laptop): warkop-base.css + dapur-kds.css
+     - Admin/Owner (Web)  : warkop-base.css + admin-web.css
+   ========================================================================== */
+
+@import url('./warkop-base.css');
+@import url('./pelanggan-app.css');
+@import url('./kasir-pos.css');
+@import url('./dapur-kds.css');
+@import url('./admin-web.css');

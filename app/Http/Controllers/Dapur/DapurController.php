@@ -67,6 +67,11 @@ class DapurController extends Controller
             ->get()
             ->groupBy('pesanan_id');
 
+        $metodeByPesanan = DB::table('pembayaran')
+            ->whereIn('pesanan_id', $pesananIds)
+            ->where('status', 'terverifikasi')
+            ->pluck('metode', 'pesanan_id');
+
         $jumlahPanggil = DB::table('panggilan_antrean')
             ->whereIn('tiket_dapur_id', $tiketIds)
             ->select(
@@ -79,32 +84,33 @@ class DapurController extends Controller
             ->keyBy('tiket_dapur_id');
 
         $grouped = [
-            'baru'     => [],
+            'baru' => [],
             'diproses' => [],
-            'siap'     => [],
+            'siap' => [],
         ];
 
         foreach ($tikets as $t) {
             $infoPanggil = $jumlahPanggil[$t->tiket_id] ?? null;
 
             $card = [
-                'tiket_id'           => $t->tiket_id,
-                'pesanan_id'         => $t->pesanan_id,
-                'no_pesanan'         => $t->no_pesanan,
-                'no_antrean'         => $t->no_antrean,
-                'nama_pelanggan'     => $t->nama_pelanggan,
-                'asal_pesanan'       => $t->asal_pesanan,
-                'nomor_meja'         => $t->nomor_meja,
-                'area_meja'          => $t->area_meja,
-                'catatan_pesanan'    => $t->catatan_pesanan,
-                'status_tiket'       => $t->status_tiket,
+                'tiket_id' => $t->tiket_id,
+                'pesanan_id' => $t->pesanan_id,
+                'no_pesanan' => $t->no_pesanan,
+                'no_antrean' => $t->no_antrean,
+                'nama_pelanggan' => $t->nama_pelanggan,
+                'asal_pesanan' => $t->asal_pesanan,
+                'nomor_meja' => $t->nomor_meja,
+                'area_meja' => $t->area_meja,
+                'catatan_pesanan' => $t->catatan_pesanan,
+                'status_tiket' => $t->status_tiket,
                 'nama_petugas_dapur' => $t->nama_petugas_dapur,
-                'waktu_masuk'        => $t->waktu_masuk,
+                'metode_bayar' => $metodeByPesanan[$t->pesanan_id] ?? null,
+                'waktu_masuk' => $t->waktu_masuk,
                 'waktu_mulai_proses' => $t->waktu_mulai_proses,
-                'waktu_siap'         => $t->waktu_siap,
-                'jumlah_panggil'     => $infoPanggil ? (int) $infoPanggil->total : 0,
-                'panggil_terakhir'   => $infoPanggil ? $infoPanggil->terakhir : null,
-                'items'              => ($itemsByPesanan[$t->pesanan_id] ?? collect())->values()->all(),
+                'waktu_siap' => $t->waktu_siap,
+                'jumlah_panggil' => $infoPanggil ? (int) $infoPanggil->total : 0,
+                'panggil_terakhir' => $infoPanggil ? $infoPanggil->terakhir : null,
+                'items' => ($itemsByPesanan[$t->pesanan_id] ?? collect())->values()->all(),
             ];
 
             if (isset($grouped[$t->status_tiket])) {
@@ -126,8 +132,8 @@ class DapurController extends Controller
         $cabangId = $user->cabang_id ?? ($request->integer('cabang_id') ?: null);
 
         return view('dapur.index', [
-            'antrean'   => $this->ambilDataAntrean($cabangId),
-            'cabangId'  => $cabangId,
+            'antrean' => $this->ambilDataAntrean($cabangId),
+            'cabangId' => $cabangId,
             'bolehAksi' => in_array($user->role, ['dapur_barista', 'owner'], true),
         ]);
     }
@@ -144,7 +150,7 @@ class DapurController extends Controller
 
         return response()->json([
             'updated_at' => now()->format('H:i:s'),
-            'data'       => $this->ambilDataAntrean($cabangId),
+            'data' => $this->ambilDataAntrean($cabangId),
         ]);
     }
 
@@ -167,10 +173,10 @@ class DapurController extends Controller
         DB::table('tiket_dapur')
             ->where('id', $id)
             ->update([
-                'status_tiket'       => 'diproses',
-                'ditangani_oleh'     => Auth::id(),
+                'status_tiket' => 'diproses',
+                'ditangani_oleh' => Auth::id(),
                 'waktu_mulai_proses' => DB::raw('GREATEST(NOW(), waktu_masuk)'),
-                'updated_at'         => DB::raw('NOW()'),
+                'updated_at' => DB::raw('NOW()'),
             ]);
 
         return back()->with('success', 'Pesanan ditandai sedang DIPROSES.');
@@ -199,23 +205,35 @@ class DapurController extends Controller
             DB::table('tiket_dapur')
                 ->where('id', $id)
                 ->update([
-                    'status_tiket'   => 'siap',
+                    'status_tiket' => 'siap',
                     'ditangani_oleh' => $tiket->ditangani_oleh ?? Auth::id(),
-                    'waktu_siap'     => DB::raw('GREATEST(NOW(), waktu_mulai_proses)'),
-                    'updated_at'     => DB::raw('NOW()'),
+                    'waktu_siap' => DB::raw('GREATEST(NOW(), waktu_mulai_proses)'),
+                    'updated_at' => DB::raw('NOW()'),
                 ]);
 
             DB::table('panggilan_antrean')->insert([
                 'tiket_dapur_id' => $id,
                 'dipanggil_oleh' => Auth::id(),
-                'kanal'          => $validated['kanal'] ?? 'keduanya',
-                'waktu_panggil'  => DB::raw('NOW()'),
-                'status_tampil'  => 'aktif',
-                'created_at'     => DB::raw('NOW()'),
+                'kanal' => $validated['kanal'] ?? 'keduanya',
+                'waktu_panggil' => DB::raw('NOW()'),
+                'status_tampil' => 'aktif',
+                'created_at' => DB::raw('NOW()'),
             ]);
         });
 
-        return back()->with('success', 'Pesanan SIAP di counter! Panggilan dikirim ke layar TV & HP pelanggan.');
+        $infoPesanan = DB::table('pesanan as p')
+            ->leftJoin('meja as m', 'm.id', '=', 'p.meja_id')
+            ->where('p.id', $tiket->pesanan_id)
+            ->select('p.no_antrean', 'p.nama_pelanggan', 'm.nomor_meja')
+            ->first();
+
+        $targetLabel = $infoPesanan
+            ? 'Pesanan '.$infoPesanan->no_antrean.' ('.($infoPesanan->nomor_meja ? 'Meja '.$infoPesanan->nomor_meja : 'Takeaway').', '.$infoPesanan->nama_pelanggan.') siap dan pelanggan sudah diberitahu.'
+            : 'Pesanan SIAP di counter. Panggilan dikirim ke layar TV dan HP pelanggan.';
+
+        return back()
+            ->with('success', $targetLabel)
+            ->with('notif_panggilan', $targetLabel);
     }
 
     /**
@@ -240,13 +258,25 @@ class DapurController extends Controller
         DB::table('panggilan_antrean')->insert([
             'tiket_dapur_id' => $id,
             'dipanggil_oleh' => Auth::id(),
-            'kanal'          => $validated['kanal'],
-            'waktu_panggil'  => DB::raw('NOW()'),
-            'status_tampil'  => 'aktif',
-            'created_at'     => DB::raw('NOW()'),
+            'kanal' => $validated['kanal'],
+            'waktu_panggil' => DB::raw('NOW()'),
+            'status_tampil' => 'aktif',
+            'created_at' => DB::raw('NOW()'),
         ]);
 
-        return back()->with('success', 'Panggilan ulang berhasil dikirim.');
+        $infoPesanan = DB::table('pesanan as p')
+            ->leftJoin('meja as m', 'm.id', '=', 'p.meja_id')
+            ->where('p.id', $tiket->pesanan_id)
+            ->select('p.no_antrean', 'p.nama_pelanggan', 'm.nomor_meja')
+            ->first();
+
+        $targetLabel = $infoPesanan
+            ? 'Panggilan ulang dikirim untuk '.$infoPesanan->no_antrean.' ('.($infoPesanan->nomor_meja ? 'Meja '.$infoPesanan->nomor_meja : 'Takeaway').', '.$infoPesanan->nama_pelanggan.').'
+            : 'Panggilan ulang berhasil dikirim.';
+
+        return back()
+            ->with('success', $targetLabel)
+            ->with('notif_panggilan', $targetLabel);
     }
 
     /**
@@ -269,9 +299,9 @@ class DapurController extends Controller
         DB::table('tiket_dapur')
             ->where('id', $id)
             ->update([
-                'status_tiket'     => 'diserahkan',
+                'status_tiket' => 'diserahkan',
                 'waktu_diserahkan' => DB::raw('GREATEST(NOW(), waktu_siap)'),
-                'updated_at'       => DB::raw('NOW()'),
+                'updated_at' => DB::raw('NOW()'),
             ]);
 
         return back()->with('success', 'Pesanan sudah diambil pelanggan (status pesanan otomatis SELESAI).');

@@ -20,7 +20,7 @@ class OrderQrController extends Controller
             ->where('aktif', true)
             ->first();
 
-        if (!$meja || !$meja->cabang || !$meja->cabang->aktif) {
+        if (! $meja || ! $meja->cabang || ! $meja->cabang->aktif) {
             abort(404, 'Kode QR meja tidak ditemukan atau sedang tidak aktif.');
         }
 
@@ -29,7 +29,7 @@ class OrderQrController extends Controller
 
     private function cartKey(int $mejaId): string
     {
-        return 'cart_qr_meja_' . $mejaId;
+        return 'cart_qr_meja_'.$mejaId;
     }
 
     public function index(string $kode_qr)
@@ -63,7 +63,7 @@ class OrderQrController extends Controller
             ->where('tersedia', true)
             ->first();
 
-        if (!$menu) {
+        if (! $menu) {
             return back()->withErrors(['menu' => 'Menu yang dipilih sedang habis atau tidak tersedia.']);
         }
 
@@ -72,7 +72,7 @@ class OrderQrController extends Controller
 
         if (isset($cart[$menu->id])) {
             $cart[$menu->id]['jumlah'] += (int) $validated['jumlah'];
-            if (!empty($validated['catatan_item'])) {
+            if (! empty($validated['catatan_item'])) {
                 $cart[$menu->id]['catatan_item'] = $validated['catatan_item'];
             }
         } else {
@@ -89,7 +89,7 @@ class OrderQrController extends Controller
 
         return redirect()
             ->route('pelanggan.order', $meja->kode_qr)
-            ->with('success', $menu->nama_menu . ' ditambahkan ke keranjang.');
+            ->with('success', $menu->nama_menu.' ditambahkan ke keranjang.');
     }
 
     public function updateCart(Request $request, string $kode_qr)
@@ -168,8 +168,8 @@ class OrderQrController extends Controller
                 ->lockForUpdate()
                 ->count() + 1;
 
-            $noAntrean = 'A-' . str_pad((string) $urutanHariIni, 3, '0', STR_PAD_LEFT);
-            $noPesanan = 'WS-' . now()->format('YmdHis') . '-' . random_int(100, 999);
+            $noAntrean = 'A-'.str_pad((string) $urutanHariIni, 3, '0', STR_PAD_LEFT);
+            $noPesanan = 'WS-'.now()->format('YmdHis').'-'.random_int(100, 999);
 
             $pesananBaru = Pesanan::create([
                 'no_pesanan' => $noPesanan,
@@ -215,7 +215,7 @@ class OrderQrController extends Controller
             ->where('meja_id', $meja->id)
             ->first();
 
-        if (!$ringkasan) {
+        if (! $ringkasan) {
             abort(404, 'Data pesanan tidak ditemukan.');
         }
 
@@ -223,6 +223,91 @@ class OrderQrController extends Controller
             ->where('pesanan_id', $ringkasan->pesanan_id)
             ->get();
 
-        return view('pelanggan.order.status', compact('meja', 'ringkasan', 'detailItems'));
+        $pembayaran = DB::table('pembayaran as pb')
+            ->leftJoin('users as u', 'u.id', '=', 'pb.kasir_id')
+            ->leftJoin('akun_pembayaran as ap', 'ap.id', '=', 'pb.akun_pembayaran_id')
+            ->where('pb.pesanan_id', $ringkasan->pesanan_id)
+            ->where('pb.status', 'terverifikasi')
+            ->select(
+                'pb.metode',
+                'pb.nominal_tagihan',
+                'pb.nominal_bayar',
+                'pb.kembalian',
+                'pb.no_referensi',
+                'pb.waktu_bayar',
+                'u.nama as nama_kasir',
+                'ap.nama_merchant'
+            )
+            ->first();
+
+        $tiket = DB::table('tiket_dapur')
+            ->where('pesanan_id', $ringkasan->pesanan_id)
+            ->first();
+
+        $panggilanTerakhir = null;
+        if ($tiket) {
+            $panggilanTerakhir = DB::table('panggilan_antrean')
+                ->where('tiket_dapur_id', $tiket->id)
+                ->orderByDesc('id')
+                ->first();
+        }
+
+        return view('pelanggan.order.status', compact(
+            'meja',
+            'ringkasan',
+            'detailItems',
+            'pembayaran',
+            'panggilanTerakhir'
+        ));
+    }
+
+    public function downloadReceipt(string $kode_qr, string $no_pesanan)
+    {
+        $meja = $this->findActiveMeja($kode_qr);
+
+        $ringkasan = DB::table('v_pesanan_tagihan')
+            ->where('no_pesanan', $no_pesanan)
+            ->where('meja_id', $meja->id)
+            ->first();
+
+        if (! $ringkasan) {
+            abort(404, 'Data pesanan tidak ditemukan.');
+        }
+
+        $pembayaran = DB::table('pembayaran as pb')
+            ->leftJoin('users as u', 'u.id', '=', 'pb.kasir_id')
+            ->leftJoin('akun_pembayaran as ap', 'ap.id', '=', 'pb.akun_pembayaran_id')
+            ->where('pb.pesanan_id', $ringkasan->pesanan_id)
+            ->where('pb.status', 'terverifikasi')
+            ->select(
+                'pb.metode',
+                'pb.nominal_tagihan',
+                'pb.nominal_bayar',
+                'pb.kembalian',
+                'pb.no_referensi',
+                'pb.waktu_bayar',
+                'u.nama as nama_kasir',
+                'ap.nama_merchant'
+            )
+            ->first();
+
+        if (! $pembayaran) {
+            return redirect()
+                ->route('pelanggan.order.status', [$meja->kode_qr, $ringkasan->no_pesanan])
+                ->withErrors(['struk' => 'Struk baru dapat diunduh setelah pembayaran diverifikasi kasir.']);
+        }
+
+        $detailItems = DetailPesanan::with('menu')
+            ->where('pesanan_id', $ringkasan->pesanan_id)
+            ->get();
+
+        $pdf = app('dompdf.wrapper')->loadView('pelanggan.order.struk_pdf', compact(
+            'meja',
+            'ringkasan',
+            'detailItems',
+            'pembayaran'
+        ));
+
+        return $pdf->download('struk-'.$ringkasan->no_pesanan.'.pdf');
     }
 }
