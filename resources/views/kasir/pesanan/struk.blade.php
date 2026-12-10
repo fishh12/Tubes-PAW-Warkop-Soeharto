@@ -5,49 +5,54 @@
 @section('content')
 @php
     $pembayaran = $pesanan->pembayaran->firstWhere('status', 'terverifikasi') ?? $pesanan->pembayaran->first();
+    $tagihanVal = $pembayaran?->nominal_tagihan ?? $pembayaran?->jumlah_tagihan ?? 0;
+    $bayarVal = $pembayaran?->nominal_bayar ?? $pembayaran?->jumlah_bayar ?? 0;
+    $kembalianVal = $pembayaran?->kembalian ?? 0;
+    $refVal = $pembayaran?->no_referensi ?? $pembayaran?->referensi_pembayaran;
 @endphp
-<section>
-    <div>
-        <a href="{{ route('kasir.dashboard') }}">&larr; Kembali ke Dashboard POS</a> |
-        <button type="button" onclick="window.print()">Cetak Struk</button>
+
+<div class="no-print" style="max-width: 460px; margin: 0 auto var(--sp-4); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;">
+    <a href="{{ route('kasir.dashboard') }}" class="btn btn--ghost btn--sm">&larr; Kembali ke POS</a>
+    <button type="button" onclick="window.print()" class="btn btn--primary btn--sm">Cetak Struk</button>
+</div>
+
+<article class="receipt-paper" aria-label="Struk pembayaran lunas">
+    <div class="receipt-paper__head">
+        <p class="ws-eyebrow">Struk Pembayaran Lunas</p>
+        <h1 style="margin: 0 0 4px; font-family: var(--font-display); font-size: 1.7rem; color: var(--color-corten);">warkop soeharto</h1>
+        <div style="font-weight: 700; font-size: 0.9rem;">{{ $pesanan->cabang->nama_cabang }}</div>
+        <div style="font-size: 0.78rem; color: var(--color-smoke);">{{ $pesanan->cabang->alamat }}</div>
     </div>
 
-    <hr>
+    <dl class="receipt-dl">
+        <dt>No. Antrean</dt>
+        <dd class="ws-mono" style="font-size: 1.05rem; color: var(--color-corten-deep);">{{ $pesanan->no_antrean }}</dd>
 
-    <article>
-        <h2>{{ $pesanan->cabang->nama_cabang }}</h2>
-        <p>{{ $pesanan->cabang->alamat }}</p>
-        <p><strong>STRUK PEMBAYARAN LUNAS</strong></p>
+        <dt>No. Pesanan</dt>
+        <dd class="ws-mono">{{ $pesanan->no_pesanan }}</dd>
 
-        <dl>
-            <dt>No. Antrean</dt>
-            <dd><strong>{{ $pesanan->no_antrean }}</strong></dd>
+        <dt>Waktu Bayar</dt>
+        <dd class="ws-mono">{{ $pembayaran?->waktu_bayar }}</dd>
 
-            <dt>No. Pesanan</dt>
-            <dd>{{ $pesanan->no_pesanan }}</dd>
+        <dt>Kasir</dt>
+        <dd>{{ $pembayaran?->kasir->nama ?? '-' }}</dd>
 
-            <dt>Waktu Bayar</dt>
-            <dd>{{ $pembayaran?->waktu_bayar }}</dd>
+        <dt>Pelanggan</dt>
+        <dd>{{ $pesanan->nama_pelanggan }}</dd>
 
-            <dt>Kasir</dt>
-            <dd>{{ $pembayaran?->kasir->nama ?? '-' }}</dd>
+        <dt>Meja</dt>
+        <dd>{{ $pesanan->meja ? 'Meja ' . $pesanan->meja->nomor_meja . ' (' . ucfirst($pesanan->meja->area) . ')' : 'Takeaway' }}</dd>
 
-            <dt>Pelanggan</dt>
-            <dd>{{ $pesanan->nama_pelanggan }}</dd>
+        <dt>Status Pesanan</dt>
+        <dd>{{ strtoupper(str_replace('_', ' ', $pesanan->status)) }}</dd>
+    </dl>
 
-            <dt>Meja</dt>
-            <dd>{{ $pesanan->meja ? 'Meja ' . $pesanan->meja->nomor_meja . ' (' . strtoupper($pesanan->meja->area) . ')' : 'Takeaway' }}</dd>
-
-            <dt>Status Pesanan</dt>
-            <dd>{{ strtoupper(str_replace('_', ' ', $pesanan->status)) }}</dd>
-        </dl>
-
-        <table border="1" cellpadding="6" cellspacing="0">
+    <div class="table-wrap" style="margin-bottom: var(--sp-4);">
+        <table class="ws-table">
             <thead>
                 <tr>
                     <th>Menu</th>
                     <th>Qty</th>
-                    <th>Harga</th>
                     <th>Subtotal</th>
                 </tr>
             </thead>
@@ -55,43 +60,46 @@
                 @foreach ($pesanan->detailPesanan as $detail)
                     <tr>
                         <td>
-                            {{ $detail->menu->nama_menu }}
+                            <strong>{{ $detail->menu->nama_menu }}</strong>
                             @if ($detail->catatan_item)
-                                <br><small>({{ $detail->catatan_item }})</small>
+                                <div style="font-size: 0.76rem; color: var(--color-smoke);">{{ $detail->catatan_item }}</div>
                             @endif
                         </td>
-                        <td>{{ $detail->jumlah }}</td>
-                        <td>Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}</td>
-                        <td>Rp {{ number_format($detail->jumlah * $detail->harga_satuan, 0, ',', '.') }}</td>
+                        <td class="num">{{ $detail->jumlah }}</td>
+                        <td class="num">Rp {{ number_format($detail->jumlah * $detail->harga_satuan, 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="3">Total Tagihan</th>
-                    <th>Rp {{ number_format($pembayaran?->jumlah_tagihan, 0, ',', '.') }}</th>
+                    <th colspan="2">Total Tagihan</th>
+                    <th class="num">Rp {{ number_format((float) $tagihanVal, 0, ',', '.') }}</th>
                 </tr>
                 <tr>
-                    <th colspan="3">
-                        Metode: {{ $pembayaran?->metode === 'tunai' ? 'TUNAI' : 'QRIS STATIS' }}
+                    <th colspan="2">
+                        {{ $pembayaran?->metode === 'tunai' ? 'Tunai' : 'QRIS Statis' }}
                         @if ($pembayaran?->akunPembayaran)
-                            ({{ $pembayaran?->akunPembayaran->nama_merchant }})
+                            ({{ $pembayaran->akunPembayaran->nama_merchant }})
                         @endif
                     </th>
-                    <th>Rp {{ number_format($pembayaran?->jumlah_bayar, 0, ',', '.') }}</th>
+                    <th class="num">Rp {{ number_format((float) $bayarVal, 0, ',', '.') }}</th>
                 </tr>
                 <tr>
-                    <th colspan="3">Kembalian</th>
-                    <th>Rp {{ number_format($pembayaran?->kembalian, 0, ',', '.') }}</th>
+                    <th colspan="2">Kembalian</th>
+                    <th class="num">Rp {{ number_format((float) $kembalianVal, 0, ',', '.') }}</th>
                 </tr>
             </tfoot>
         </table>
+    </div>
 
-        @if ($pembayaran?->referensi_pembayaran)
-            <p>Ref. Pembayaran: {{ $pembayaran?->referensi_pembayaran }}</p>
-        @endif
+    @if ($refVal)
+        <p class="ws-mono" style="font-size: 0.78rem; color: var(--color-smoke); text-align: center; margin: 0 0 8px;">
+            Ref. Pembayaran: {{ $refVal }}
+        </p>
+    @endif
 
-        <p>Terima kasih telah berkunjung ke Warkop Soeharto!</p>
-    </article>
-</section>
+    <p style="text-align: center; font-size: 0.84rem; color: var(--color-smoke); margin: 0;">
+        Terima kasih telah berkunjung ke Warkop Soeharto.
+    </p>
+</article>
 @endsection
