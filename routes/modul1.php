@@ -4,6 +4,7 @@ use App\Http\Controllers\Owner\CabangController;
 use App\Http\Controllers\Owner\KategoriMenuController;
 use App\Http\Controllers\Owner\MejaController;
 use App\Http\Controllers\Owner\MenuController;
+use App\Http\Controllers\Owner\PromoController;
 use App\Http\Controllers\Owner\UserController;
 use App\Models\Cabang;
 use App\Models\Meja;
@@ -82,4 +83,10 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::resource('meja', MejaController::class)->except(['show']);
     Route::get('meja/{meja}/qr', [MejaController::class, 'qr'])->name('meja.qr');
     Route::get('meja/{meja}/qr/download', [MejaController::class, 'downloadQr'])->name('meja.qr.download');
+
+    Route::get('promo', [PromoController::class, 'index'])->name('promo.index');
+    Route::post('promo', [PromoController::class, 'store'])->name('promo.store');
+    Route::put('promo/{promo}', [PromoController::class, 'update'])->name('promo.update');
+    Route::patch('promo/{promo}/toggle', [PromoController::class, 'toggle'])->name('promo.toggle');
+    Route::delete('promo/{promo}', [PromoController::class, 'destroy'])->name('promo.destroy');
 });
