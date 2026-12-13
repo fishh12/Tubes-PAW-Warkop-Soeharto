@@ -9,6 +9,7 @@
         <h1 class="ws-display-title">Inventori Bahan Baku</h1>
     </div>
     <div class="page-head__actions">
+        <a href="{{ route('stok.resep.index') }}" class="btn btn--outline">Resep &amp; Komposisi Menu</a>
         <a href="{{ route('stok.mutasi.create') }}" class="btn btn--outline">+ Catat Mutasi Stok</a>
         <a href="{{ route('stok.bahan-baku.create') }}" class="btn btn--primary">+ Tambah Bahan Baku</a>
     </div>
