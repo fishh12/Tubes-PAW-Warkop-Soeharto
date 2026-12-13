@@ -80,6 +80,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::patch('menu/{menu}/toggle-tersedia', [MenuController::class, 'toggleTersedia'])->name('menu.toggle-tersedia');
     Route::resource('users', UserController::class)->except(['show']);
     Route::patch('users/{user}/toggle-aktif', [UserController::class, 'toggleAktif'])->name('users.toggle-aktif');
+    Route::patch('meja/layout', [MejaController::class, 'updateLayout'])->name('meja.layout.update');
     Route::resource('meja', MejaController::class)->except(['show']);
     Route::get('meja/{meja}/qr', [MejaController::class, 'qr'])->name('meja.qr');
     Route::get('meja/{meja}/qr/download', [MejaController::class, 'downloadQr'])->name('meja.qr.download');

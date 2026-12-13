@@ -80,8 +80,19 @@ class PosKasirController extends Controller
 
         $mejaList = Meja::where('cabang_id', $cabangId)
             ->where('aktif', true)
+            ->orderBy('area')
+            ->orderBy('posisi_baris')
+            ->orderBy('posisi_kolom')
             ->orderBy('nomor_meja')
             ->get();
+
+        $pesananAktifPerMeja = Pesanan::where('cabang_id', $cabangId)
+            ->whereNotNull('meja_id')
+            ->whereIn('status', ['menunggu_pembayaran', 'dibayar', 'diproses', 'siap'])
+            ->orderByDesc('waktu_pesan')
+            ->get()
+            ->unique('meja_id')
+            ->keyBy('meja_id');
 
         $promoAktifList = Promo::where('aktif', true)
             ->get()
@@ -98,6 +109,7 @@ class PosKasirController extends Controller
             'semuaPesananHariIni',
             'kategoriList',
             'mejaList',
+            'pesananAktifPerMeja',
             'promoAktifList',
             'cart',
             'totalCart'
