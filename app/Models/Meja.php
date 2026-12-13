@@ -8,18 +8,23 @@ class Meja extends Model
 {
     protected $table = 'meja';
 
-    protected $fillable = [
+protected $fillable = [
         'cabang_id',
         'nomor_meja',
         'area',
+        'kapasitas',
         'kode_qr',
         'aktif',
+        'posisi_baris',
+        'posisi_kolom',
     ];
 
     protected function casts(): array
     {
         return [
             'aktif' => 'boolean',
+            'posisi_baris' => 'integer',
+            'posisi_kolom' => 'integer',
         ];
     }
 

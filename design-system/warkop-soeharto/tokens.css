@@ -1,0 +1,86 @@
+/* ==========================================================================
+   WARKOP SOEHARTO: DESIGN TOKENS
+   Source: Monte Style Reference (DESIGN.md) adapted for Warkop Soeharto
+   ========================================================================== */
+
+:root {
+  /* Brand Surfaces & Palette (2 Core Surfaces + Deep Register) */
+  --color-corten: #b84b30;
+  --color-corten-deep: #9a3a22;
+  --color-corten-tint: #f8e8e2;
+  --color-bordeaux: #5f1d1a;
+  --color-sandstone: #f8f4e9;
+  --color-sandstone-tint: #f1ead8;
+  --color-bone: #ffffff;
+
+  /* Neutrals (WCAG AA Verified on Sandstone & Bone) */
+  --color-espresso: #3e3d3a;
+  --color-charcoal: #1e1d1b;
+  --color-smoke: #5c5a55;
+  --color-driftwood: #ddd6c5;
+  --color-driftwood-strong: #c7beaa;
+
+  /* Operational Semantic Status (Always paired with text label) */
+  --status-ok-bg: #e7f3ec;
+  --status-ok-border: #b8dcc6;
+  --status-ok-ink: #1b5e3a;
+
+  --status-warn-bg: #fbf0db;
+  --status-warn-border: #e7c98f;
+  --status-warn-ink: #7c4a08;
+
+  --status-err-bg: #fae6e4;
+  --status-err-border: #e8b5b0;
+  --status-err-ink: #8f221b;
+
+  --status-info-bg: #eceae2;
+  --status-info-border: #d2cdbf;
+  --status-info-ink: #3e3d3a;
+
+  /* Typography */
+  --font-display: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: 1.75rem;     /* 28px */
+  --text-3xl: 2.25rem;     /* 36px */
+
+  /* Spacing (4px base unit) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Border Radius (3-tier hierarchy) */
+  --radius-photo: 0px;
+  --radius-input: 10px;
+  --radius-card: 14px;
+  --radius-pill: 9999px;
+
+  /* Layout & Z-Index */
+  --max-width-mobile: 560px;
+  --max-width-content: 1240px;
+  --sidebar-width: 260px;
+  --sidebar-collapsed: 72px;
+  --z-sticky: 30;
+  --z-nav: 40;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-toast: 90;
+
+  /* Motion (MOTION 1: fast subtle feedback) */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+}

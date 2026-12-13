@@ -10,5 +10,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ]);
     })->name('ping');
 
+    require __DIR__ . '/api_modul1.php';
+    require __DIR__ . '/api_modul2.php';
+    require __DIR__ . '/api_modul3.php';
     require __DIR__ . '/api_modul4.php';
 });

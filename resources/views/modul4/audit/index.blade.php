@@ -1,27 +1,72 @@
 @extends('modul4.layout')
-@section('title', 'Audit Aktivitas')
-@section('content')
-<h1>Audit Aktivitas</h1>
 
-<form method="GET" action="{{ route('laporan.audit.index') }}">
-    <p><label for="user_id">Pengguna</label><br><select id="user_id" name="user_id"><option value="">Semua pengguna</option>@foreach($users as $user)<option value="{{ $user->id }}" @selected(request('user_id') == $user->id)>{{ $user->nama }}</option>@endforeach</select></p>
-    <p><label for="aksi">Aksi</label><br><input id="aksi" name="aksi" type="text" maxlength="80" value="{{ request('aksi') }}"></p>
-    <p><label for="nama_tabel">Nama tabel</label><br><input id="nama_tabel" name="nama_tabel" type="text" maxlength="60" value="{{ request('nama_tabel') }}"></p>
-    <p><label for="dari">Dari</label><br><input id="dari" name="dari" type="date" value="{{ request('dari') }}"></p>
-    <p><label for="sampai">Sampai</label><br><input id="sampai" name="sampai" type="date" value="{{ request('sampai') }}"></p>
-    <button type="submit">Filter</button>
+@section('title', 'Audit Aktivitas')
+
+@section('content')
+<div class="page-head">
+    <div>
+        <p class="ws-eyebrow">Jejak Perubahan Sistem</p>
+        <h1 class="ws-display-title">Audit Aktivitas</h1>
+    </div>
+</div>
+
+<form method="GET" action="{{ route('laporan.audit.index') }}" class="filter-bar">
+    <div class="form-group">
+        <label for="user_id" class="form-label">Pengguna</label>
+        <select id="user_id" name="user_id" class="form-select">
+            <option value="">Semua pengguna</option>
+            @foreach ($users as $user)
+                <option value="{{ $user->id }}" @selected(request('user_id') == $user->id)>{{ $user->nama }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="aksi" class="form-label">Aksi</label>
+        <input id="aksi" name="aksi" type="text" class="form-input ws-mono" maxlength="80" value="{{ request('aksi') }}" placeholder="KONFIRMASI_PEMBAYARAN">
+    </div>
+    <div class="form-group">
+        <label for="nama_tabel" class="form-label">Tabel</label>
+        <input id="nama_tabel" name="nama_tabel" type="text" class="form-input ws-mono" maxlength="60" value="{{ request('nama_tabel') }}">
+    </div>
+    <div class="form-group">
+        <label for="dari" class="form-label">Dari</label>
+        <input id="dari" name="dari" type="date" class="form-input ws-mono" value="{{ request('dari') }}">
+    </div>
+    <div class="form-group">
+        <label for="sampai" class="form-label">Sampai</label>
+        <input id="sampai" name="sampai" type="date" class="form-input ws-mono" value="{{ request('sampai') }}">
+    </div>
+    <button type="submit" class="btn btn--espresso">Filter</button>
 </form>
 
-<table border="1" cellpadding="5" cellspacing="0">
-    <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Tabel</th><th>ID Rekam</th><th>Nilai lama</th><th>Nilai baru</th></tr></thead>
-    <tbody>
-    @forelse($logs as $log)
-        <tr><td>{{ $log->waktu_aksi?->format('d-m-Y H:i:s') }}</td><td>{{ $log->user?->nama ?? '-' }}</td><td>{{ $log->aksi }}</td><td>{{ $log->nama_tabel }}</td><td>{{ $log->record_id }}</td><td>{{ $log->nilai_lama ?? '-' }}</td><td>{{ $log->nilai_baru ?? '-' }}</td></tr>
-    @empty
-        <tr><td colspan="7">Tidak ada aktivitas.</td></tr>
-    @endforelse
-    </tbody>
-</table>
+<div class="table-wrap">
+    <table class="ws-table">
+        <thead>
+            <tr>
+                <th>Waktu</th>
+                <th>Pengguna</th>
+                <th>Aksi</th>
+                <th>Tabel &amp; ID</th>
+                <th>Nilai Lama</th>
+                <th>Nilai Baru</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($logs as $log)
+                <tr>
+                    <td class="num">{{ $log->waktu_aksi?->format('d-m-Y H:i:s') }}</td>
+                    <td><strong>{{ $log->user?->nama ?? '-' }}</strong></td>
+                    <td><span class="badge badge--neutral ws-mono">{{ $log->aksi }}</span></td>
+                    <td class="ws-mono">{{ $log->nama_tabel }} #{{ $log->record_id }}</td>
+                    <td style="max-width: 240px; overflow-wrap: anywhere; font-size: 0.78rem; color: var(--color-smoke);">{{ $log->nilai_lama ?? '-' }}</td>
+                    <td style="max-width: 240px; overflow-wrap: anywhere; font-size: 0.78rem;">{{ $log->nilai_baru ?? '-' }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="6" class="empty-state">Tidak ada catatan aktivitas yang cocok.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
 
 {{ $logs->links() }}
 @endsection

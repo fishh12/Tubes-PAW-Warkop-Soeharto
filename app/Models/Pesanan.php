@@ -8,7 +8,7 @@ class Pesanan extends Model
 {
     protected $table = 'pesanan';
 
-    protected $fillable = [
+ protected $fillable = [
         'no_pesanan',
         'no_antrean',
         'cabang_id',
@@ -21,6 +21,8 @@ class Pesanan extends Model
         'waktu_pesan',
         'waktu_dibayar',
         'waktu_diambil',
+        'promo_id',
+        'diskon_nominal',
     ];
 
     protected function casts(): array
@@ -29,7 +31,13 @@ class Pesanan extends Model
             'waktu_pesan' => 'datetime',
             'waktu_dibayar' => 'datetime',
             'waktu_diambil' => 'datetime',
+            'diskon_nominal' => 'float',
         ];
+    }
+
+    public function promo()
+    {
+        return $this->belongsTo(Promo::class, 'promo_id');
     }
 
     public function cabang()

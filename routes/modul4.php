@@ -4,6 +4,7 @@ use App\Http\Controllers\Modul4\AuditAktivitasController;
 use App\Http\Controllers\Modul4\BahanBakuController;
 use App\Http\Controllers\Modul4\LaporanController;
 use App\Http\Controllers\Modul4\MutasiStokController;
+use App\Http\Controllers\Modul4\ResepMenuController;
 use App\Http\Controllers\Modul4\ShiftKasirController;
 use App\Http\Controllers\Modul4\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,10 @@ Route::middleware(['auth', 'role:owner,dapur_barista'])->prefix('stok')->name('s
     Route::get('/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
     Route::get('/mutasi/create', [MutasiStokController::class, 'create'])->name('mutasi.create');
     Route::post('/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
+
+    Route::get('/resep-menu', [ResepMenuController::class, 'index'])->name('resep.index');
+    Route::post('/resep-menu/{menu}', [ResepMenuController::class, 'store'])->name('resep.store');
+    Route::delete('/resep-menu/{menu}/{resep}', [ResepMenuController::class, 'destroy'])->name('resep.destroy');
 });
 
 Route::middleware(['auth', 'role:owner'])->prefix('laporan')->name('laporan.')->group(function () {

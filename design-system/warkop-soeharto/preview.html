@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warkop Soeharto Design System Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--color-sandstone);
+      color: var(--color-espresso);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    a, button { cursor: pointer; font-family: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--color-corten);
+      outline-offset: 2px;
+    }
+    .hero {
+      background: var(--color-corten);
+      color: var(--color-sandstone);
+      padding: var(--sp-10) var(--sp-6);
+    }
+    .hero__inner, .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 var(--sp-2);
+    }
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.08;
+      margin: 0 0 var(--sp-3);
+    }
+    .hero__lead {
+      max-width: 62ch;
+      margin: 0;
+      font-size: 15px;
+      color: var(--color-bone);
+    }
+    main { padding: var(--sp-8) var(--sp-6) var(--sp-12); }
+    section { margin-bottom: var(--sp-10); }
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--color-corten);
+      margin: 0 0 var(--sp-4);
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: var(--sp-4);
+    }
+    .swatch {
+      background: var(--color-bone);
+      border: 1px solid var(--color-driftwood);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .swatch__color { height: 76px; border-bottom: 1px solid var(--color-driftwood); }
+    .swatch__meta { padding: var(--sp-3); }
+    .swatch__name { font-weight: 700; font-size: 14px; }
+    .swatch__hex { font-family: var(--font-mono); font-size: 12px; color: var(--color-smoke); }
+    .row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 10px 22px; border-radius: var(--radius-pill);
+      font-size: 14px; font-weight: 600; border: 1.5px solid transparent;
+      text-decoration: none; transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+    }
+    .btn--primary { background: var(--color-corten); color: var(--color-bone); border-color: var(--color-corten); }
+    .btn--primary:hover { background: var(--color-corten-deep); border-color: var(--color-corten-deep); }
+    .btn--outline { background: transparent; color: var(--color-corten-deep); border-color: var(--color-corten); }
+    .btn--outline:hover { background: var(--color-corten-tint); }
+    .btn--ghost { background: transparent; color: var(--color-espresso); border-color: var(--color-driftwood-strong); }
+    .btn--ghost:hover { background: var(--color-sandstone-tint); }
+    .pill {
+      display: inline-flex; align-items: center; padding: 4px 12px;
+      border-radius: var(--radius-pill); font-size: 12px; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill--ok { background: var(--status-ok-bg); color: var(--status-ok-ink); border-color: var(--status-ok-border); }
+    .pill--warn { background: var(--status-warn-bg); color: var(--status-warn-ink); border-color: var(--status-warn-border); }
+    .pill--err { background: var(--status-err-bg); color: var(--status-err-ink); border-color: var(--status-err-border); }
+    .specimen-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp-5);
+    }
+    .card {
+      background: var(--color-bone);
+      border: 1px solid var(--color-driftwood);
+      border-radius: var(--radius-card);
+      padding: var(--sp-5);
+    }
+    .card__kicker {
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--color-corten-deep); margin-bottom: var(--sp-2);
+    }
+    .card__title { font-family: var(--font-display); font-size: 22px; margin: 0 0 var(--sp-2); color: var(--color-espresso); }
+    .price { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .input {
+      width: 100%; min-height: 44px; padding: 10px 14px;
+      border-radius: var(--radius-input); border: 1px solid var(--color-driftwood-strong);
+      background: var(--color-bone); color: var(--color-espresso); font-size: 15px;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--sp-3) 0; }
+    .chip {
+      min-height: 36px; padding: 6px 14px; border-radius: var(--radius-pill);
+      border: 1px solid var(--color-driftwood-strong); background: var(--color-sandstone);
+      color: var(--color-espresso); font-size: 13px; font-weight: 600;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--color-corten); color: var(--color-bone); border-color: var(--color-corten);
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__inner">
+      <p class="eyebrow">Design System Specimen / Monte Adaptation</p>
+      <h1 class="wordmark">warkop soeharto</h1>
+      <p class="hero__lead">Flat two-surface editorial cafe system (Corten #b84b30 + Sandstone #f8f4e9) adapted for Pelanggan QR self-order, Kasir POS, Dapur KDS, and Owner operations. Zero drop shadows, WCAG AA contrast verified.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <p class="eyebrow" style="color: var(--color-smoke);">01 / Color Palette</p>
+      <h2 class="sec-title">Brand &amp; Operational Surfaces</h2>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch__color" style="background:#b84b30"></div><div class="swatch__meta"><div class="swatch__name">Corten</div><div class="swatch__hex">#b84b30</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#9a3a22"></div><div class="swatch__meta"><div class="swatch__name">Corten Deep</div><div class="swatch__hex">#9a3a22</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#5f1d1a"></div><div class="swatch__meta"><div class="swatch__name">Bordeaux</div><div class="swatch__hex">#5f1d1a</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#f8f4e9"></div><div class="swatch__meta"><div class="swatch__name">Sandstone</div><div class="swatch__hex">#f8f4e9</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#f1ead8"></div><div class="swatch__meta"><div class="swatch__name">Sandstone Tint</div><div class="swatch__hex">#f1ead8</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#ffffff"></div><div class="swatch__meta"><div class="swatch__name">Bone</div><div class="swatch__hex">#ffffff</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#3e3d3a"></div><div class="swatch__meta"><div class="swatch__name">Espresso</div><div class="swatch__hex">#3e3d3a</div></div></div>
+        <div class="swatch"><div class="swatch__color" style="background:#5c5a55"></div><div class="swatch__meta"><div class="swatch__name">Smoke</div><div class="swatch__hex">#5c5a55</div></div></div>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow" style="color: var(--color-smoke);">02 / Interactive Controls &amp; Status</p>
+      <h2 class="sec-title">Action Hierarchy</h2>
+      <div class="row" style="margin-bottom: var(--sp-4);">
+        <button type="button" class="btn btn--primary">Konfirmasi Bayar (1 CTA Utama)</button>
+        <button type="button" class="btn btn--outline">Lihat Keranjang (Monte Outlined)</button>
+        <button type="button" class="btn btn--ghost">Kembali</button>
+      </div>
+      <div class="row">
+        <span class="pill pill--ok">Siap Diambil / Lunas</span>
+        <span class="pill pill--warn">Menunggu Bayar / Stok Menipis</span>
+        <span class="pill pill--err">Dibatalkan / Stok Habis</span>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow" style="color: var(--color-smoke);">03 / Component Specimens (Labelled Prototype Examples)</p>
+      <h2 class="sec-title">Cross-Role Patterns</h2>
+      <div class="specimen-grid">
+        <article class="card">
+          <div class="card__kicker">Contoh Menu Pelanggan</div>
+          <h3 class="card__title">Kopi Susu Soeharto</h3>
+          <p style="margin:0 0 var(--sp-3); font-size:14px; color:var(--color-smoke);">[CONTOH ITEM] Espresso robusta dengan susu kental manis racikan warkop.</p>
+          <div class="price" style="font-size:18px; margin-bottom:var(--sp-3);">Rp 15.000</div>
+          <div class="chip-group" role="group" aria-label="Pilih suhu contoh">
+            <button type="button" class="chip" aria-pressed="true" onclick="toggleChip(this)">Dingin</button>
+            <button type="button" class="chip" aria-pressed="false" onclick="toggleChip(this)">Panas</button>
+            <button type="button" class="chip" aria-pressed="false" onclick="toggleChip(this)">Less Sugar</button>
+          </div>
+          <label for="sample-note" style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Catatan Item</label>
+          <input id="sample-note" class="input" type="text" value="Dingin" placeholder="Contoh: es sedikit">
+        </article>
+
+        <article class="card">
+          <div class="card__kicker">Contoh Tiket Dapur KDS</div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:var(--sp-3);">
+            <span style="font-family:var(--font-display); font-size:32px; color:var(--color-corten);">[A-001]</span>
+            <span class="pill pill--warn">Diproses</span>
+          </div>
+          <p style="margin:0 0 var(--sp-3); font-size:14px;">Meja IN-01 (Indoor) / Metode: Tunai</p>
+          <ul style="margin:0 0 var(--sp-4); padding-left:18px; font-size:14px;">
+            <li>2x Kopi Susu Soeharto (Dingin, es sedikit)</li>
+            <li>1x Mie Goreng Telur (Sedang)</li>
+          </ul>
+          <button type="button" class="btn btn--primary" style="width:100%;" onclick="this.textContent='Contoh: Pelanggan Meja IN-01 Diberitahu'">Tandai Siap &amp; Panggil</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleChip(btn) {
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!pressed));
+      const active = Array.from(btn.parentElement.querySelectorAll('[aria-pressed="true"]')).map(b => b.textContent.trim());
+      document.getElementById('sample-note').value = active.join(', ');
+    }
+  </script>
+</body>
+</html>

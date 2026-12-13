@@ -1,48 +1,76 @@
 @extends('modul4.layout')
-@section('title', 'Tambah Mutasi Stok')
+
+@section('title', 'Catat Mutasi Stok')
+
 @section('content')
-<h1>Tambah Mutasi Stok</h1>
+<div class="page-head">
+    <div>
+        <p class="ws-eyebrow">Perubahan Stok Bahan</p>
+        <h1 class="ws-display-title">Catat Mutasi Stok</h1>
+    </div>
+    <a href="{{ route('stok.mutasi.index') }}" class="btn btn--ghost">&larr; Kembali ke Riwayat</a>
+</div>
 
-<form method="POST" action="{{ route('stok.mutasi.store') }}">
-    @csrf
-    <p>
-        <label for="bahan_baku_id">Bahan baku</label><br>
-        <select id="bahan_baku_id" name="bahan_baku_id" required>
-            @foreach($bahans as $bahan)
-                <option value="{{ $bahan->id }}" @selected(old('bahan_baku_id') == $bahan->id)>{{ $bahan->nama }} ({{ $bahan->stok }} {{ $bahan->satuan }})</option>
-            @endforeach
-        </select>
-    </p>
-    <p>
-        <label for="jenis">Jenis mutasi</label><br>
-        <select id="jenis" name="jenis" required>
-            <option value="masuk" @selected(old('jenis') === 'masuk')>Masuk</option>
-            <option value="keluar" @selected(old('jenis') === 'keluar')>Keluar</option>
-            <option value="penyesuaian" @selected(old('jenis') === 'penyesuaian')>Penyesuaian</option>
-        </select>
-    </p>
-    <p>
-        <label for="jumlah">Jumlah</label><br>
-        <input id="jumlah" name="jumlah" type="number" step="0.01" value="{{ old('jumlah') }}" required>
-    </p>
-    <p>
-        <label for="supplier_id">Supplier (khusus masuk)</label><br>
-        <select id="supplier_id" name="supplier_id">
-            <option value="">Tanpa supplier</option>
-            @foreach($suppliers as $supplier)
-                <option value="{{ $supplier->id }}" @selected(old('supplier_id') == $supplier->id)>{{ $supplier->nama }}</option>
-            @endforeach
-        </select>
-    </p>
-    <p><label for="harga_beli">Harga beli (khusus masuk)</label><br><input id="harga_beli" name="harga_beli" type="number" min="0" step="0.01" value="{{ old('harga_beli') }}"></p>
-    <p><label for="keterangan">Keterangan</label><br><textarea id="keterangan" name="keterangan" maxlength="500">{{ old('keterangan') }}</textarea></p>
+<section class="ws-card" style="max-width: 720px;">
+    <div class="alert alert--warn" role="note" style="font-size: 0.84rem;">
+        <strong>Aturan pencatatan:</strong> Masuk dan Keluar menggunakan angka positif (Supplier &amp; Harga Beli khusus Masuk). Penyesuaian menggunakan selisih positif atau negatif.
+    </div>
 
-    <p>
-        <strong>Aturan:</strong>
-        Masuk memakai jumlah positif. Keluar memakai jumlah positif dan tidak memakai supplier.
-        Penyesuaian memakai delta positif atau negatif, bukan nilai stok akhir.
-    </p>
+    <form method="POST" action="{{ route('stok.mutasi.store') }}">
+        @csrf
 
-    <button type="submit">Simpan Mutasi</button>
-</form>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="bahan_baku_id" class="form-label">Bahan Baku <span class="req">*</span></label>
+                <select id="bahan_baku_id" name="bahan_baku_id" class="form-select" required>
+                    @foreach ($bahans as $bahan)
+                        <option value="{{ $bahan->id }}" @selected(old('bahan_baku_id') == $bahan->id)>
+                            {{ $bahan->nama }} (stok: {{ $bahan->stok }} {{ $bahan->satuan }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="jenis" class="form-label">Jenis Mutasi <span class="req">*</span></label>
+                <select id="jenis" name="jenis" class="form-select" required>
+                    <option value="masuk" @selected(old('jenis') === 'masuk')>Masuk (Tambah Stok)</option>
+                    <option value="keluar" @selected(old('jenis') === 'keluar')>Keluar (Pemakaian)</option>
+                    <option value="penyesuaian" @selected(old('jenis') === 'penyesuaian')>Penyesuaian (Opname)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="jumlah" class="form-label">Jumlah <span class="req">*</span></label>
+                <input id="jumlah" name="jumlah" type="number" class="form-input ws-mono" step="0.01" value="{{ old('jumlah') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="harga_beli" class="form-label">Harga Beli (Khusus Masuk)</label>
+                <input id="harga_beli" name="harga_beli" type="number" class="form-input ws-mono" min="0" step="0.01" value="{{ old('harga_beli') }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="supplier_id" class="form-label">Supplier (Khusus Masuk)</label>
+            <select id="supplier_id" name="supplier_id" class="form-select">
+                <option value="">Tanpa supplier</option>
+                @foreach ($suppliers as $supplier)
+                    <option value="{{ $supplier->id }}" @selected(old('supplier_id') == $supplier->id)>{{ $supplier->nama }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="keterangan" class="form-label">Keterangan</label>
+            <textarea id="keterangan" name="keterangan" class="form-textarea" maxlength="500" placeholder="Contoh: Menambahkan stok susu pagi / pemakaian shift siang">{{ old('keterangan') }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Simpan Mutasi Stok</button>
+            <a href="{{ route('stok.mutasi.index') }}" class="btn btn--ghost">Batal</a>
+        </div>
+    </form>
+</section>
 @endsection

@@ -3,10 +3,16 @@
 @section('title', 'Kelola Cabang')
 
 @section('content')
-    <h2>Data Cabang</h2>
-    <p><a href="{{ route('owner.cabang.create') }}">+ Tambah Cabang Baru</a></p>
+<div class="page-head">
+    <div>
+        <p class="ws-eyebrow">Lokasi Usaha</p>
+        <h1 class="ws-display-title">Data Cabang</h1>
+    </div>
+    <a href="{{ route('owner.cabang.create') }}" class="btn btn--primary">+ Tambah Cabang Baru</a>
+</div>
 
-    <table border="1" cellpadding="8" cellspacing="0">
+<div class="table-wrap">
+    <table class="ws-table">
         <thead>
             <tr>
                 <th>No</th>
@@ -20,26 +26,32 @@
         <tbody>
             @forelse ($daftarCabang as $index => $cabang)
                 <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td>{{ $cabang->kode_cabang }}</td>
-                    <td>{{ $cabang->nama_cabang }}</td>
+                    <td class="num">{{ $index + 1 }}</td>
+                    <td class="ws-mono"><strong>{{ $cabang->kode_cabang }}</strong></td>
+                    <td><strong>{{ $cabang->nama_cabang }}</strong></td>
                     <td>{{ $cabang->alamat }}</td>
-                    <td>{{ $cabang->aktif ? 'Aktif' : 'Nonaktif' }}</td>
                     <td>
-                        <a href="{{ route('owner.cabang.edit', $cabang->id) }}">Edit</a>
-                        |
-                        <form action="{{ route('owner.cabang.destroy', $cabang->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus cabang ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit">Hapus</button>
-                        </form>
+                        <span class="badge {{ $cabang->aktif ? 'badge--ok' : 'badge--err' }}">
+                            {{ $cabang->aktif ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ route('owner.cabang.edit', $cabang->id) }}" class="btn btn--outline btn--sm">Edit</a>
+                            <form action="{{ route('owner.cabang.destroy', $cabang->id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Yakin ingin menghapus cabang ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn--danger btn--sm">Hapus</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6">Belum ada data cabang.</td>
+                    <td colspan="6" class="empty-state">Belum ada data cabang terdaftar.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+</div>
 @endsection

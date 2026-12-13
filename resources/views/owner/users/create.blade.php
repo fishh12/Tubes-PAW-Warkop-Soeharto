@@ -1,65 +1,81 @@
 @extends('layouts.owner')
 
-@section('title', 'Tambah Akun Pengguna')
+@section('title', 'Tambah Akun Staf')
 
 @section('content')
-    <h2>Tambah Akun Pengguna Baru</h2>
+<div class="page-head">
+    <div>
+        <p class="ws-eyebrow">Akun Staf</p>
+        <h1 class="ws-display-title">Tambah Akun Staf Baru</h1>
+    </div>
+    <a href="{{ route('owner.users.index') }}" class="btn btn--ghost">&larr; Kembali ke Daftar Staf</a>
+</div>
 
+<section class="ws-card" style="max-width: 720px;">
     <form action="{{ route('owner.users.store') }}" method="POST">
         @csrf
 
-        <p>
-            <label for="nama">Nama Lengkap:</label><br>
-            <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required>
-        </p>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nama" class="form-label">Nama Lengkap <span class="req">*</span></label>
+                <input type="text" id="nama" name="nama" class="form-input" value="{{ old('nama') }}" placeholder="Nama lengkap staf" required>
+                @error('nama') <span class="form-error">{{ $message }}</span> @enderror
+            </div>
 
-        <p>
-            <label for="username">Username:</label><br>
-            <input type="text" id="username" name="username" value="{{ old('username') }}" required>
-        </p>
+            <div class="form-group">
+                <label for="username" class="form-label">ID Staf / Username <span class="req">*</span></label>
+                <input type="text" id="username" name="username" class="form-input ws-mono" value="{{ old('username') }}" placeholder="Contoh: kasir_01 atau dapur_01" required>
+                @error('username') <span class="form-error">{{ $message }}</span> @enderror
+            </div>
+        </div>
 
-        <p>
-            <label for="role">Role:</label><br>
-            <select id="role" name="role" required>
-                <option value="kasir" {{ old('role') === 'kasir' ? 'selected' : '' }}>Kasir</option>
-                <option value="dapur_barista" {{ old('role') === 'dapur_barista' ? 'selected' : '' }}>Dapur & Barista</option>
-                <option value="owner" {{ old('role') === 'owner' ? 'selected' : '' }}>Owner</option>
-            </select>
-        </p>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="role" class="form-label">Peran <span class="req">*</span></label>
+                <select id="role" name="role" class="form-select" required>
+                    <option value="kasir" @selected(old('role') === 'kasir')>Kasir</option>
+                    <option value="dapur_barista" @selected(old('role') === 'dapur_barista')>Dapur &amp; Barista</option>
+                    <option value="owner" @selected(old('role') === 'owner')>Owner / Admin</option>
+                </select>
+            </div>
 
-        <p>
-            <label for="cabang_id">Cabang (Wajib untuk Kasir & Dapur/Barista):</label><br>
-            <select id="cabang_id" name="cabang_id">
-                <option value="">-- Tanpa Cabang (Khusus Owner) --</option>
-                @foreach ($daftarCabang as $cabang)
-                    <option value="{{ $cabang->id }}" {{ old('cabang_id') == $cabang->id ? 'selected' : '' }}>
-                        {{ $cabang->kode_cabang }} - {{ $cabang->nama_cabang }}
-                    </option>
-                @endforeach
-            </select>
-        </p>
+            <div class="form-group">
+                <label for="cabang_id" class="form-label">Cabang Penugasan</label>
+                <select id="cabang_id" name="cabang_id" class="form-select">
+                    <option value="">Tanpa Cabang (Khusus Owner)</option>
+                    @foreach ($daftarCabang as $cabang)
+                        <option value="{{ $cabang->id }}" @selected(old('cabang_id') == $cabang->id)>
+                            {{ $cabang->kode_cabang }} - {{ $cabang->nama_cabang }}
+                        </option>
+                    @endforeach
+                </select>
+                <span class="form-help">Wajib dipilih untuk peran Kasir dan Dapur &amp; Barista.</span>
+            </div>
+        </div>
 
-        <p>
-            <label for="password">Password (Minimal 6 karakter):</label><br>
-            <input type="password" id="password" name="password" required>
-        </p>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="password" class="form-label">Kata Sandi (min. 6 karakter) <span class="req">*</span></label>
+                <input type="password" id="password" name="password" class="form-input" required>
+                @error('password') <span class="form-error">{{ $message }}</span> @enderror
+            </div>
 
-        <p>
-            <label for="password_confirmation">Konfirmasi Password:</label><br>
-            <input type="password" id="password_confirmation" name="password_confirmation" required>
-        </p>
+            <div class="form-group">
+                <label for="password_confirmation" class="form-label">Konfirmasi Kata Sandi <span class="req">*</span></label>
+                <input type="password" id="password_confirmation" name="password_confirmation" class="form-input" required>
+            </div>
+        </div>
 
-        <p>
-            <input type="hidden" name="aktif" value="0">
-            <label>
-                <input type="checkbox" name="aktif" value="1" {{ old('aktif', '1') == '1' ? 'checked' : '' }}>
-                Akun Aktif
-            </label>
-        </p>
+        <input type="hidden" name="aktif" value="0">
+        <label class="form-check">
+            <input type="checkbox" name="aktif" value="1" @checked(old('aktif', '1') == '1')>
+            <span>Akun Aktif (langsung bisa digunakan login)</span>
+        </label>
 
-        <p>
-            <button type="submit">Simpan</button>
-            <a href="{{ route('owner.users.index') }}">Batal</a>
-        </p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Simpan Akun Staf</button>
+            <a href="{{ route('owner.users.index') }}" class="btn btn--ghost">Batal</a>
+        </div>
     </form>
+</section>
 @endsection

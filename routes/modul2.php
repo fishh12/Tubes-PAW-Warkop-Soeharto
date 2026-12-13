@@ -12,6 +12,7 @@ Route::prefix('order/{kode_qr}')->group(function () {
     Route::delete('/cart/{menuId}', [OrderQrController::class, 'removeFromCart'])->name('pelanggan.order.cart.remove');
     Route::post('/checkout', [OrderQrController::class, 'checkout'])->name('pelanggan.order.checkout');
     Route::get('/status/{no_pesanan}', [OrderQrController::class, 'status'])->name('pelanggan.order.status');
+    Route::get('/status/{no_pesanan}/struk', [OrderQrController::class, 'downloadReceipt'])->name('pelanggan.order.struk');
 });
 
 Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->group(function () {
