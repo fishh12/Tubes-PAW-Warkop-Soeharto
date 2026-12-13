@@ -19,39 +19,75 @@ CREATE TABLE IF NOT EXISTS promo (
     updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Tambah koordinat posisi pada tabel meja
-ALTER TABLE meja
-    ADD COLUMN posisi_baris INT NOT NULL DEFAULT 1,
-    ADD COLUMN posisi_kolom INT NOT NULL DEFAULT 1;
+-- 2 & 3. Tambah kolom posisi pada meja & kolom diskon pada pesanan (aman jika sudah ada)
+DROP PROCEDURE IF EXISTS sp_tmp_upgrade_kolom;
+DELIMITER $$
+CREATE PROCEDURE sp_tmp_upgrade_kolom()
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'meja' AND COLUMN_NAME = 'posisi_baris'
+    ) THEN
+        ALTER TABLE meja ADD COLUMN posisi_baris INT NOT NULL DEFAULT 1;
+    END IF;
 
--- 3. Tambah relasi promo & nominal diskon pada tabel pesanan
-ALTER TABLE pesanan
-    ADD COLUMN promo_id INT NULL,
-    ADD COLUMN diskon_nominal DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-    ADD CONSTRAINT fk_pesanan_promo
-        FOREIGN KEY (promo_id) REFERENCES promo(id)
-        ON DELETE SET NULL;
+    IF NOT EXISTS (
+        SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'meja' AND COLUMN_NAME = 'posisi_kolom'
+    ) THEN
+        ALTER TABLE meja ADD COLUMN posisi_kolom INT NOT NULL DEFAULT 1;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pesanan' AND COLUMN_NAME = 'promo_id'
+    ) THEN
+        ALTER TABLE pesanan ADD COLUMN promo_id INT NULL;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pesanan' AND COLUMN_NAME = 'diskon_nominal'
+    ) THEN
+        ALTER TABLE pesanan ADD COLUMN diskon_nominal DECIMAL(12,2) NOT NULL DEFAULT 0.00;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'pesanan' AND CONSTRAINT_NAME = 'fk_pesanan_promo'
+    ) THEN
+        ALTER TABLE pesanan
+            ADD CONSTRAINT fk_pesanan_promo
+            FOREIGN KEY (promo_id) REFERENCES promo(id)
+            ON DELETE SET NULL;
+    END IF;
+END$$
+DELIMITER ;
+CALL sp_tmp_upgrade_kolom();
+DROP PROCEDURE IF EXISTS sp_tmp_upgrade_kolom;
 
 -- 4. Perbarui View v_pesanan_tagihan
 DROP VIEW IF EXISTS v_pesanan_tagihan;
 CREATE VIEW v_pesanan_tagihan AS
 SELECT
     p.id AS pesanan_id,
-    p.kode_pesanan,
+    p.no_pesanan,
+    p.no_antrean,
     p.cabang_id,
     p.meja_id,
+    p.asal_pesanan,
     p.nama_pelanggan,
     p.status,
     p.promo_id,
     p.diskon_nominal,
     COALESCE(SUM(dp.subtotal), 0.00) AS subtotal_tagihan,
     GREATEST(0.00, COALESCE(SUM(dp.subtotal), 0.00) - COALESCE(p.diskon_nominal, 0.00)) AS total_tagihan,
-    p.created_at
+    p.waktu_pesan
 FROM pesanan p
 LEFT JOIN detail_pesanan dp ON dp.pesanan_id = p.id
 GROUP BY
-    p.id, p.kode_pesanan, p.cabang_id, p.meja_id,
-    p.nama_pelanggan, p.status, p.promo_id, p.diskon_nominal, p.created_at;
+    p.id, p.no_pesanan, p.no_antrean, p.cabang_id, p.meja_id,
+    p.asal_pesanan, p.nama_pelanggan, p.status, p.promo_id, p.diskon_nominal, p.waktu_pesan;
 
 -- 5. Perbarui Trigger trg_pembayaran_before_insert
 DROP TRIGGER IF EXISTS trg_pembayaran_before_insert;
@@ -123,15 +159,15 @@ BEGIN
        SET promo_id = p_promo_id,
            diskon_nominal = v_diskon,
            status = 'dibayar',
-           updated_at = NOW()
+           waktu_dibayar = NOW()
      WHERE id = p_pesanan_id;
 
     INSERT INTO pembayaran (
         pesanan_id, kasir_id, metode, nominal_tagihan,
-        jumlah_bayar, kembalian, bukti_qris, status, waktu_bayar, created_at, updated_at
+        jumlah_bayar, kembalian, bukti_qris, status, waktu_bayar
     ) VALUES (
         p_pesanan_id, p_kasir_id, p_metode, v_tagihan,
-        p_jumlah_bayar, v_kembalian, p_bukti_qris, 'terverifikasi', NOW(), NOW(), NOW()
+        p_jumlah_bayar, v_kembalian, p_bukti_qris, 'terverifikasi', NOW()
     );
 
     COMMIT;
