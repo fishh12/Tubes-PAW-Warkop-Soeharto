@@ -4,8 +4,11 @@
 
 @section('content')
 @php
+    $subtotalInt = (int) round((float) ($ringkasan->subtotal_tagihan ?? $ringkasan->total_tagihan));
     $totalTagihanInt = (int) round((float) $ringkasan->total_tagihan);
     $selectedMetode = old('metode', 'tunai');
+    $selectedPromoId = (string) old('promo_id', $pesanan->promo_id ?? '');
+    $promoAktifList = $promoAktifList ?? ($promoList ?? collect());
 @endphp
 
 <div style="margin-bottom: var(--sp-4);">
@@ -69,8 +72,20 @@
                     </tbody>
                     <tfoot>
                         <tr>
+                            <td colspan="3">Subtotal Pesanan</td>
+                            <td class="num ws-mono">Rp {{ number_format($subtotalInt, 0, ',', '.') }}</td>
+                        </tr>
+                        <tr id="summary-diskon-row" @if(($ringkasan->diskon_nominal ?? 0) <= 0) hidden @endif>
+                            <td colspan="3" style="color: var(--color-corten-deep);">
+                                Diskon Promo (<span id="summary-promo-name">{{ $ringkasan->nama_promo ?? '-' }}</span>)
+                            </td>
+                            <td class="num ws-mono" style="color: var(--color-corten-deep);" id="summary-diskon-val">
+                                - Rp {{ number_format((float) ($ringkasan->diskon_nominal ?? 0), 0, ',', '.') }}
+                            </td>
+                        </tr>
+                        <tr>
                             <th colspan="3">Total Tagihan</th>
-                            <th class="num">Rp {{ number_format($ringkasan->total_tagihan, 0, ',', '.') }}</th>
+                            <th class="num ws-mono" id="summary-total-val">Rp {{ number_format($totalTagihanInt, 0, ',', '.') }}</th>
                         </tr>
                     </tfoot>
                 </table>
@@ -99,9 +114,9 @@
         <div class="pay-total-banner">
             <div>
                 <p class="ws-eyebrow" style="color: var(--color-sandstone);">Total Yang Harus Dibayar</p>
-                <div style="font-size: 0.85rem;">Verifikasi agar tiket masuk dapur</div>
+                <div style="font-size: 0.85rem;" id="banner-promo-hint">Verifikasi agar tiket masuk dapur</div>
             </div>
-            <div class="pay-total-banner__val ws-mono">Rp {{ number_format($ringkasan->total_tagihan, 0, ',', '.') }}</div>
+            <div class="pay-total-banner__val ws-mono" id="banner-total-val">Rp {{ number_format($totalTagihanInt, 0, ',', '.') }}</div>
         </div>
 
         @if (! $shiftAktif)
@@ -113,6 +128,42 @@
             <form method="POST" action="{{ route('kasir.pesanan.bayar.store', $pesanan->id) }}">
                 @csrf
                 <input type="hidden" id="metode" name="metode" value="{{ $selectedMetode }}">
+
+                {{-- Pilihan Promo & Diskon --}}
+                <div class="form-group">
+                    <label for="promo_id" class="form-label">Terapkan Promo / Diskon (Opsional)</label>
+                    <select id="promo_id" name="promo_id" class="form-select">
+                        <option value="">Tanpa Promo (Harga Normal)</option>
+                        @foreach ($promoAktifList as $promo)
+                            @php
+                                $labelPotongan = $promo->tipe_diskon === 'persen'
+                                    ? rtrim(rtrim(number_format($promo->nilai_diskon, 2, '.', ''), '0'), '.') . '%'
+                                    : 'Rp ' . number_format($promo->nilai_diskon, 0, ',', '.');
+                                $labelJam = ($promo->jam_mulai && $promo->jam_selesai)
+                                    ? ' • ' . substr($promo->jam_mulai, 0, 5) . '-' . substr($promo->jam_selesai, 0, 5)
+                                    : '';
+                            @endphp
+                            <option
+                                value="{{ $promo->id }}"
+                                data-nama="{{ $promo->nama_promo }}"
+                                data-tipe="{{ $promo->tipe_diskon }}"
+                                data-nilai="{{ (float) $promo->nilai_diskon }}"
+                                data-min="{{ (float) ($promo->minimal_belanja ?? 0) }}"
+                                data-maks="{{ (float) ($promo->maksimal_diskon ?? 0) }}"
+                                @selected($selectedPromoId === (string) $promo->id)
+                            >
+                                {{ $promo->nama_promo }} ({{ $labelPotongan }}{{ $labelJam }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <span class="form-help" id="promo-status-help">
+                        @if ($promoAktifList->isEmpty())
+                            Tidak ada promo yang sedang aktif pada jam/tanggal ini.
+                        @else
+                            Pilih promo yang sesuai (mis. cek kartu pelajar/mahasiswa untuk Promo Pelajar).
+                        @endif
+                    </span>
+                </div>
 
                 <div class="form-group">
                     <span class="form-label">Pilih Metode Pembayaran <span class="req">*</span></span>
@@ -177,7 +228,7 @@
                         required
                     >
                     <div id="quick-cash-box" class="quick-cash-row" @if($selectedMetode === 'qris_statis') hidden @endif>
-                        <button type="button" class="btn btn--ghost btn--sm quick-cash" data-amount="{{ $totalTagihanInt }}">Uang Pas</button>
+                        <button type="button" class="btn btn--ghost btn--sm quick-cash" id="btn-uang-pas" data-amount="{{ $totalTagihanInt }}">Uang Pas</button>
                         <button type="button" class="btn btn--ghost btn--sm quick-cash" data-amount="20000">Rp 20.000</button>
                         <button type="button" class="btn btn--ghost btn--sm quick-cash" data-amount="50000">Rp 50.000</button>
                         <button type="button" class="btn btn--ghost btn--sm quick-cash" data-amount="100000">Rp 100.000</button>
@@ -213,7 +264,20 @@
 
 @push('scripts')
 <script>
-    const totalTagihan = {{ $totalTagihanInt }};
+    const subtotalAwal = Number('{{ $subtotalInt }}');
+    let totalTagihan = Number('{{ $totalTagihanInt }}');
+
+    const promoSelect = document.getElementById('promo_id');
+    const promoStatusHelp = document.getElementById('promo-status-help');
+    const summaryDiskonRow = document.getElementById('summary-diskon-row');
+    const summaryPromoName = document.getElementById('summary-promo-name');
+    const summaryDiskonVal = document.getElementById('summary-diskon-val');
+    const summaryTotalVal = document.getElementById('summary-total-val');
+    const bannerTotalVal = document.getElementById('banner-total-val');
+    const bannerPromoHint = document.getElementById('banner-promo-hint');
+    const btnUangPas = document.getElementById('btn-uang-pas');
+    const bayarHelp = document.getElementById('bayar-help');
+
     const metodeInput = document.getElementById('metode');
     const methodBtns = document.querySelectorAll('.method-choice');
     const qrisSection = document.getElementById('qris-section');
@@ -226,7 +290,7 @@
     const qrisMerchant = document.getElementById('qris-merchant-name');
 
     function formatRp(num) {
-        return 'Rp ' + Math.max(0, num).toLocaleString('id-ID');
+        return 'Rp ' + Math.max(0, Math.round(num)).toLocaleString('id-ID');
     }
 
     function updateChange() {
@@ -234,6 +298,76 @@
         const paid = parseInt(bayarInput.value, 10) || 0;
         const diff = paid - totalTagihan;
         changeVal.textContent = diff >= 0 ? formatRp(diff) : 'Kurang ' + formatRp(Math.abs(diff));
+    }
+
+    function recalculatePromo() {
+        const prevTotal = totalTagihan;
+        let diskon = 0;
+        let promoNama = '';
+
+        if (promoSelect && promoSelect.value) {
+            const opt = promoSelect.options[promoSelect.selectedIndex];
+            promoNama = opt.dataset.nama || '';
+            const tipe = opt.dataset.tipe || 'nominal';
+            const nilai = parseFloat(opt.dataset.nilai || '0');
+            const minBelanja = parseFloat(opt.dataset.min || '0');
+            const maksDiskon = parseFloat(opt.dataset.maks || '0');
+
+            if (subtotalAwal < minBelanja) {
+                diskon = 0;
+                if (promoStatusHelp) {
+                    promoStatusHelp.textContent = 'Minimal belanja ' + formatRp(minBelanja) + ' belum terpenuhi untuk promo ini.';
+                    promoStatusHelp.style.color = 'var(--status-err-ink, #b91c1c)';
+                }
+            } else {
+                if (tipe === 'persen') {
+                    diskon = Math.round(subtotalAwal * (nilai / 100));
+                    if (maksDiskon > 0 && diskon > maksDiskon) {
+                        diskon = Math.round(maksDiskon);
+                    }
+                } else {
+                    diskon = Math.min(subtotalAwal, Math.round(nilai));
+                }
+
+                if (promoStatusHelp) {
+                    promoStatusHelp.textContent = 'Promo diterapkan: hemat ' + formatRp(diskon) + '.';
+                    promoStatusHelp.style.color = 'var(--color-corten-deep, #1b5e20)';
+                }
+            }
+        } else if (promoStatusHelp) {
+            promoStatusHelp.textContent = promoSelect && promoSelect.options.length > 1
+                ? 'Pilih promo yang sesuai (mis. cek kartu pelajar/mahasiswa untuk Promo Pelajar).'
+                : 'Tidak ada promo yang sedang aktif pada jam/tanggal ini.';
+            promoStatusHelp.style.color = '';
+        }
+
+        totalTagihan = Math.max(0, subtotalAwal - diskon);
+
+        if (summaryDiskonRow) summaryDiskonRow.hidden = diskon <= 0;
+        if (summaryPromoName) summaryPromoName.textContent = promoNama || '-';
+        if (summaryDiskonVal) summaryDiskonVal.textContent = '- ' + formatRp(diskon);
+        if (summaryTotalVal) summaryTotalVal.textContent = formatRp(totalTagihan);
+        if (bannerTotalVal) bannerTotalVal.textContent = formatRp(totalTagihan);
+        if (bannerPromoHint) {
+            bannerPromoHint.textContent = diskon > 0
+                ? 'Hemat ' + formatRp(diskon) + ' (' + promoNama + ')'
+                : 'Verifikasi agar tiket masuk dapur';
+        }
+        if (btnUangPas) btnUangPas.dataset.amount = String(totalTagihan);
+        if (bayarHelp) {
+            bayarHelp.textContent = 'Untuk QRIS Statis, nominal harus sama persis dengan total tagihan (' + formatRp(totalTagihan) + ').';
+        }
+
+        if (bayarInput) {
+            bayarInput.min = String(totalTagihan);
+            const currentPaid = parseInt(bayarInput.value, 10) || 0;
+            const isQris = metodeInput && metodeInput.value === 'qris_statis';
+            if (isQris || currentPaid === prevTotal || currentPaid < totalTagihan) {
+                bayarInput.value = String(totalTagihan);
+            }
+        }
+
+        updateChange();
     }
 
     function updateQrisPreview() {
@@ -259,7 +393,7 @@
         if (quickCashBox) quickCashBox.hidden = isQris;
         if (changeBox) changeBox.hidden = isQris;
         if (isQris && bayarInput) {
-            bayarInput.value = totalTagihan;
+            bayarInput.value = String(totalTagihan);
             bayarInput.readOnly = true;
             updateQrisPreview();
         } else if (bayarInput) {
@@ -268,18 +402,19 @@
         }
     }
 
+    if (promoSelect) promoSelect.addEventListener('change', recalculatePromo);
     methodBtns.forEach((btn) => btn.addEventListener('click', () => setMethod(btn.dataset.method)));
     document.querySelectorAll('.quick-cash').forEach((btn) => {
         btn.addEventListener('click', () => {
             if (!bayarInput) return;
-            bayarInput.value = Math.max(totalTagihan, parseInt(btn.dataset.amount, 10));
+            bayarInput.value = String(Math.max(totalTagihan, parseInt(btn.dataset.amount, 10)));
             updateChange();
         });
     });
     if (bayarInput) bayarInput.addEventListener('input', updateChange);
     if (qrisSelect) qrisSelect.addEventListener('change', updateQrisPreview);
 
+    recalculatePromo();
     setMethod(metodeInput ? metodeInput.value : 'tunai');
-    updateChange();
 </script>
 @endpush

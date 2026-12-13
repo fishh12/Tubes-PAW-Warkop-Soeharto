@@ -10,6 +10,7 @@ use App\Models\Meja;
 use App\Models\Menu;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
+use App\Models\Promo;
 use App\Models\ShiftKasir;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -79,8 +80,24 @@ class PosKasirController extends Controller
 
         $mejaList = Meja::where('cabang_id', $cabangId)
             ->where('aktif', true)
+            ->orderBy('area')
+            ->orderBy('posisi_baris')
+            ->orderBy('posisi_kolom')
             ->orderBy('nomor_meja')
             ->get();
+
+        $pesananAktifPerMeja = Pesanan::where('cabang_id', $cabangId)
+            ->whereNotNull('meja_id')
+            ->whereIn('status', ['menunggu_pembayaran', 'dibayar', 'diproses', 'siap'])
+            ->orderByDesc('waktu_pesan')
+            ->get()
+            ->unique('meja_id')
+            ->keyBy('meja_id');
+
+        $promoAktifList = Promo::where('aktif', true)
+            ->get()
+            ->filter(fn (Promo $p) => $p->isBerlakuSaat(now()))
+            ->values();
 
         $cart = session($this->cartKey(), []);
         $totalCart = collect($cart)->sum(fn ($item) => $item['harga'] * $item['jumlah']);
@@ -92,6 +109,8 @@ class PosKasirController extends Controller
             'semuaPesananHariIni',
             'kategoriList',
             'mejaList',
+            'pesananAktifPerMeja',
+            'promoAktifList',
             'cart',
             'totalCart'
         ));
@@ -291,12 +310,18 @@ class PosKasirController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $promoAktifList = Promo::where('aktif', true)
+            ->get()
+            ->filter(fn (Promo $p) => $p->isBerlakuSaat(now()))
+            ->values();
+
         return view('kasir.pesanan.bayar', compact(
             'pesanan',
             'ringkasan',
             'detailItems',
             'shiftAktif',
-            'akunQrisList'
+            'akunQrisList',
+            'promoAktifList'
         ));
     }
 
@@ -312,6 +337,7 @@ class PosKasirController extends Controller
         }
 
         $validated = $request->validate([
+            'promo_id' => ['nullable', 'integer', 'exists:promo,id'],
             'metode' => ['required', 'in:tunai,qris_statis'],
             'akun_pembayaran_id' => ['nullable', 'integer', 'exists:akun_pembayaran,id'],
             'jumlah_bayar' => ['required', 'numeric', 'min:0'],
@@ -324,6 +350,44 @@ class PosKasirController extends Controller
                 ->withInput()
                 ->withErrors(['akun_pembayaran_id' => 'Pilih akun merchant QRIS statis untuk metode pembayaran QRIS.']);
         }
+
+        $subtotal = (float) DetailPesanan::where('pesanan_id', $pesanan->id)
+            ->selectRaw('COALESCE(SUM(jumlah * harga_satuan), 0) as total')
+            ->value('total');
+
+        $promoId = null;
+        $diskonNominal = 0.0;
+
+        if (! empty($validated['promo_id'])) {
+            $promo = Promo::find($validated['promo_id']);
+
+            if (! $promo || ! $promo->isBerlakuSaat(now())) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['promo_id' => 'Promo yang dipilih sudah tidak aktif atau di luar jam/tanggal berlaku.']);
+            }
+
+            $minimalBelanja = (float) ($promo->minimal_belanja ?? 0);
+            if ($subtotal < $minimalBelanja) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['promo_id' => 'Minimal belanja Rp '.number_format($minimalBelanja, 0, ',', '.').' belum terpenuhi untuk promo ini.']);
+            }
+
+            $diskonNominal = (float) $promo->hitungDiskon($subtotal);
+            if (($subtotal - $diskonNominal) <= 0) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['promo_id' => 'Total tagihan setelah diskon harus lebih dari Rp 0.']);
+            }
+
+            $promoId = $promo->id;
+        }
+
+        $pesanan->update([
+            'promo_id' => $promoId,
+            'diskon_nominal' => $diskonNominal,
+        ]);
 
         $akunPembayaranId = $validated['metode'] === 'qris_statis'
             ? (int) $validated['akun_pembayaran_id']
@@ -341,6 +405,11 @@ class PosKasirController extends Controller
                 $validated['catatan'] ?? null,
             ]);
         } catch (QueryException $e) {
+            $pesanan->update([
+                'promo_id' => null,
+                'diskon_nominal' => 0,
+            ]);
+
             $pesanError = $e->errorInfo[2] ?? 'Gagal memproses konfirmasi pembayaran.';
 
             return back()->withInput()->withErrors(['sp_error' => $pesanError]);
@@ -363,7 +432,8 @@ class PosKasirController extends Controller
         try {
             DB::statement('CALL sp_batalkan_pesanan(?, ?, ?)', [
                 $pesanan->id,
-                $user->id, $validated['alasan'],
+                $user->id,
+                $validated['alasan'],
             ]);
         } catch (QueryException $e) {
             $pesanError = $e->errorInfo[2] ?? 'Gagal membatalkan pesanan.';
@@ -380,7 +450,7 @@ class PosKasirController extends Controller
     {
         abort_if($pesanan->cabang_id !== Auth::user()->cabang_id, 403);
 
-        $pesanan->load(['cabang', 'meja', 'kasir', 'detailPesanan.menu', 'pembayaran.akunPembayaran', 'pembayaran.kasir']);
+        $pesanan->load(['cabang', 'meja', 'kasir', 'promo', 'detailPesanan.menu', 'pembayaran.akunPembayaran', 'pembayaran.kasir']);
 
         if (! $pesanan->pembayaran) {
             return redirect()

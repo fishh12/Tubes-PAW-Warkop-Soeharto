@@ -10,6 +10,7 @@ use App\Models\Pesanan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -20,6 +21,8 @@ class MejaController extends Controller
         $query = Meja::with('cabang')
             ->orderBy('cabang_id', 'asc')
             ->orderBy('area', 'asc')
+            ->orderBy('posisi_baris', 'asc')
+            ->orderBy('posisi_kolom', 'asc')
             ->orderBy('nomor_meja', 'asc');
 
         if ($request->filled('area') && in_array($request->area, ['indoor', 'outdoor'], true)) {
@@ -36,13 +39,16 @@ class MejaController extends Controller
 
         $daftarMeja = $query->get();
 
-        $mejaTerisiIds = Pesanan::whereNotNull('meja_id')
+        $pesananAktifPerMeja = Pesanan::whereNotNull('meja_id')
             ->whereIn('status', ['menunggu_pembayaran', 'dibayar', 'diproses', 'siap'])
-            ->pluck('meja_id')
-            ->unique()
-            ->all();
+            ->orderByDesc('waktu_pesan')
+            ->get()
+            ->unique('meja_id')
+            ->keyBy('meja_id');
 
-        return view('owner.meja.index', compact('daftarMeja', 'mejaTerisiIds'));
+        $mejaTerisiIds = $pesananAktifPerMeja->keys()->all();
+
+        return view('owner.meja.index', compact('daftarMeja', 'mejaTerisiIds', 'pesananAktifPerMeja'));
     }
 
     public function create()
@@ -64,6 +70,8 @@ class MejaController extends Controller
             ],
             'area' => ['required', Rule::in(['indoor', 'outdoor'])],
             'aktif' => ['required', 'boolean'],
+            'posisi_baris' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'posisi_kolom' => ['nullable', 'integer', 'min:1', 'max:20'],
         ]);
 
         $cabang = Cabang::findOrFail($validated['cabang_id']);
@@ -75,12 +83,16 @@ class MejaController extends Controller
             ]);
         }
 
+        [$defaultBaris, $defaultKolom] = $this->findNextAvailableSlot((int) $validated['cabang_id'], $validated['area']);
+
         $meja = Meja::create([
             'cabang_id' => $validated['cabang_id'],
             'nomor_meja' => strtoupper(trim($validated['nomor_meja'])),
             'area' => $validated['area'],
             'kode_qr' => $kodeQr,
             'aktif' => $validated['aktif'],
+            'posisi_baris' => $validated['posisi_baris'] ?? $defaultBaris,
+            'posisi_kolom' => $validated['posisi_kolom'] ?? $defaultKolom,
         ]);
 
         LogAktivitas::create([
@@ -117,6 +129,8 @@ class MejaController extends Controller
             ],
             'area' => ['required', Rule::in(['indoor', 'outdoor'])],
             'aktif' => ['required', 'boolean'],
+            'posisi_baris' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'posisi_kolom' => ['nullable', 'integer', 'min:1', 'max:20'],
         ]);
 
         $cabang = Cabang::findOrFail($validated['cabang_id']);
@@ -136,6 +150,8 @@ class MejaController extends Controller
             'area' => $validated['area'],
             'kode_qr' => $kodeQr,
             'aktif' => $validated['aktif'],
+            'posisi_baris' => $validated['posisi_baris'] ?? $meja->posisi_baris ?? 1,
+            'posisi_kolom' => $validated['posisi_kolom'] ?? $meja->posisi_kolom ?? 1,
         ]);
 
         LogAktivitas::create([
@@ -149,6 +165,38 @@ class MejaController extends Controller
         ]);
 
         return redirect()->route('owner.meja.index')->with('success', 'Data meja dan kode QR berhasil diperbarui.');
+    }
+
+    public function updateLayout(Request $request)
+    {
+        $validated = $request->validate([
+            'posisi' => ['required', 'array'],
+            'posisi.*.baris' => ['required', 'integer', 'min:1', 'max:20'],
+            'posisi.*.kolom' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['posisi'] as $mejaId => $coord) {
+                Meja::where('id', (int) $mejaId)->update([
+                    'posisi_baris' => (int) $coord['baris'],
+                    'posisi_kolom' => (int) $coord['kolom'],
+                ]);
+            }
+
+            LogAktivitas::create([
+                'user_id' => Auth::id(),
+                'aksi' => 'ATUR_DENAH_MEJA',
+                'nama_tabel' => 'meja',
+                'record_id' => 0,
+                'nilai_lama' => null,
+                'nilai_baru' => json_encode($validated['posisi']),
+                'waktu_aksi' => now(),
+            ]);
+        });
+
+        return redirect()
+            ->route('owner.meja.index')
+            ->with('success', 'Tata letak denah meja berhasil disimpan.');
     }
 
     public function destroy(Meja $meja)
@@ -191,6 +239,25 @@ class MejaController extends Controller
         return response($svg)
             ->header('Content-Type', 'image/svg+xml')
             ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
+    }
+
+    private function findNextAvailableSlot(int $cabangId, string $area): array
+    {
+        $occupied = Meja::where('cabang_id', $cabangId)
+            ->where('area', $area)
+            ->get()
+            ->map(fn (Meja $m) => ($m->posisi_baris ?? 1).':'.($m->posisi_kolom ?? 1))
+            ->all();
+
+        for ($r = 1; $r <= 10; $r++) {
+            for ($c = 1; $c <= 5; $c++) {
+                if (! in_array($r.':'.$c, $occupied, true)) {
+                    return [$r, $c];
+                }
+            }
+        }
+
+        return [1, 1];
     }
 
     private function generateKodeQr(string $kodeCabang, string $nomorMeja): string

@@ -69,6 +69,14 @@
                             </a>
                         </li>
                         <li>
+                            <a href="{{ route('owner.promo.index') }}" @class(['sidebar-link', 'sidebar-link--active' => request()->routeIs('owner.promo.*')]) @if(request()->routeIs('owner.promo.*')) aria-current="page" @endif title="Promo &amp; Diskon">
+                                <span class="sidebar-link__icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v5.5l6.5 6.5 6.5-6.5-6-7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>
+                                </span>
+                                <span class="sidebar-link__label">Promo &amp; diskon</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="{{ route('stok.bahan-baku.index') }}" @class(['sidebar-link', 'sidebar-link--active' => request()->routeIs('stok.*')]) @if(request()->routeIs('stok.*')) aria-current="page" @endif title="Inventori Bahan">
                                 <span class="sidebar-link__icon" aria-hidden="true">
                                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 6.5L9 3l6 3.5v5L9 15l-6-3.5v-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>

@@ -13,6 +13,7 @@
         'dibatalkan'          => ['Dibatalkan', 'badge--err'],
     ];
     $cartCount = collect($cart)->sum('jumlah');
+    $promoAktifList = $promoAktifList ?? collect();
 @endphp
 
 {{-- Status Shift Kasir --}}
@@ -180,13 +181,34 @@
 
 {{-- PANEL 3: Buat Pesanan Walk-in Kasir --}}
 <section id="panel-walkin" role="tabpanel" aria-labelledby="tab-walkin" @if($cartCount === 0) hidden @endif>
+    @if ($promoAktifList->isNotEmpty())
+        <div class="ws-card" style="padding: 12px 16px; margin-bottom: var(--sp-4); background: var(--color-sandstone-tint); border-left: 4px solid var(--color-corten);">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.86rem;">
+                <span class="badge badge--corten">Promo Aktif</span>
+                @foreach ($promoAktifList as $promo)
+                    <span style="background: #fff; border: 1px solid var(--color-driftwood); padding: 3px 10px; border-radius: 999px; font-size: 0.8rem;">
+                        <strong>{{ $promo->nama_promo }}</strong>
+                        ({{ $promo->tipe_diskon === 'persen' ? rtrim(rtrim(number_format($promo->nilai_diskon, 2, '.', ''), '0'), '.') . '%' : 'Rp ' . number_format($promo->nilai_diskon, 0, ',', '.') }})
+                        @if ($promo->jenis_promo === 'pelajar' && $promo->jam_mulai && $promo->jam_selesai)
+                            &middot; <span class="ws-mono">{{ substr($promo->jam_mulai, 0, 5) }}–{{ substr($promo->jam_selesai, 0, 5) }}</span>
+                        @endif
+                    </span>
+                @endforeach
+                <span style="color: var(--color-smoke); font-size: 0.8rem; margin-left: auto;">Terapkan promo saat verifikasi pembayaran.</span>
+            </div>
+        </div>
+    @endif
+
     <div class="pos-split">
         <div>
             @foreach ($kategoriList as $kategori)
                 @if ($kategori->menu->isNotEmpty())
                     <div style="margin-bottom: var(--sp-6);">
-                        <h2 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--color-corten); margin: 0 0 var(--sp-3);">
-                            {{ $kategori->nama_kategori }}
+                        <h2 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--color-corten); margin: 0 0 var(--sp-3); display: flex; align-items: center; gap: 8px;">
+                            <span>{{ $kategori->nama_kategori }}</span>
+                            @if (strtolower($kategori->nama_kategori) === 'paket')
+                                <span class="badge badge--corten" style="font-size: 0.72rem;">Paket Bundling</span>
+                            @endif
                         </h2>
                         <div class="pos-menu-grid">
                             @foreach ($kategori->menu as $menu)

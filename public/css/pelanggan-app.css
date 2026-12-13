@@ -1337,3 +1337,52 @@ body.pelanggan-app {
     font-weight: 800;
     color: var(--ws-maroon);
 }
+
+.badge-paket {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+}
+
+.promo-banner-strip {
+    margin: 10px 0 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+}
+
+.promo-banner-strip__title {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #065f46;
+    margin-bottom: 6px;
+}
+
+.promo-banner-strip__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.promo-pill {
+    font-size: 0.78rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #047857;
+    border: 1px solid #6ee7b7;
+}
+
+.promo-banner-strip__note {
+    display: block;
+    font-size: 0.75rem;
+    color: #065f46;
+}

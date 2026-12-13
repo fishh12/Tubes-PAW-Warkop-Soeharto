@@ -12,6 +12,7 @@
         $cartCollection = collect($cart);
         $totalItems = $cartCollection->sum('jumlah');
         $hasInitialState = $totalItems > 0 || session('success') || $errors->any() || old('nama_pelanggan');
+        $promoAktifList = $promoAktifList ?? collect();
     @endphp
 
     <a href="#daftar-menu" class="skip-link">Langsung ke daftar menu</a>
@@ -101,7 +102,7 @@
                 </div>
             </div>
 
-            {{-- Strip Filter Kategori (Semua, Kopi Turki, Kopi, Lainnya, Makanan, Snack) --}}
+            {{-- Strip Filter Kategori --}}
             <div class="ws-cat-bar">
                 <div class="ws-cat-bar__inner" role="group" aria-label="Filter kategori menu">
                     <button type="button" class="cat-chip" data-cat="all" aria-pressed="true">Semua</button>
@@ -109,6 +110,9 @@
                         @if ($kategori->menu->isNotEmpty())
                             <button type="button" class="cat-chip" data-cat="cat-{{ $kategori->id }}" aria-pressed="false">
                                 {{ $kategori->nama_kategori }}
+                                @if (strtolower($kategori->nama_kategori) === 'paket')
+                                    <span class="badge-paket">Paket Bundling</span>
+                                @endif
                             </button>
                         @endif
                     @endforeach
@@ -141,9 +145,30 @@
                         type="search"
                         id="menu-search"
                         class="ws-search-input"
-                        placeholder="Cari menu kopi, teh, makanan, atau snack..."
+                        placeholder="Cari menu kopi, teh, makanan, snack, atau paket..."
                     >
                 </div>
+
+                {{-- Banner Informasi Promo Berlaku Saat Ini --}}
+                @if ($promoAktifList->isNotEmpty())
+                    <div class="promo-banner-strip" role="region" aria-label="Promo berlaku saat ini">
+                        <div class="promo-banner-strip__title">Promo Berlaku Saat Ini</div>
+                        <div class="promo-banner-strip__list">
+                            @foreach ($promoAktifList as $promo)
+                                <span class="promo-pill">
+                                    <strong>{{ $promo->nama_promo }}</strong>
+                                    ({{ $promo->tipe_diskon === 'persen' ? rtrim(rtrim(number_format($promo->nilai_diskon, 2, '.', ''), '0'), '.') . '%' : 'Rp' . number_format($promo->nilai_diskon, 0, ',', '.') }})
+                                    @if ($promo->jenis_promo === 'pelajar' && $promo->jam_mulai && $promo->jam_selesai)
+                                        &middot; {{ substr($promo->jam_mulai, 0, 5) }}–{{ substr($promo->jam_selesai, 0, 5) }}
+                                    @endif
+                                </span>
+                            @endforeach
+                        </div>
+                        <small class="promo-banner-strip__note">
+                            Klaim promo (termasuk Promo Pelajar dengan menunjukkan kartu pelajar aktif) diverifikasi saat pembayaran di kasir.
+                        </small>
+                    </div>
+                @endif
 
                 {{-- Daftar Menu Per Kategori --}}
                 @php $adaMenu = false; @endphp
@@ -152,15 +177,21 @@
                         @php
                             $adaMenu = true;
                             $katLower = strtolower($kategori->nama_kategori);
+                            $isPaket = $katLower === 'paket';
                             $isKopiTurki = str_contains($katLower, 'turki');
                             $isMinuman = str_contains($katLower, 'minum') || str_contains($katLower, 'kopi') || str_contains($katLower, 'teh') || str_contains($katLower, 'drink');
                             $subInfo = $isKopiTurki
                                 ? $kategori->menu->count() . ' menu · hanya panas'
-                                : $kategori->menu->count() . ' menu';
+                                : ($isPaket ? $kategori->menu->count() . ' paket hemat' : $kategori->menu->count() . ' menu');
                         @endphp
                         <section class="menu-category" data-category="cat-{{ $kategori->id }}">
                             <div class="menu-category__head">
-                                <h2 class="menu-category__title">{{ $kategori->nama_kategori }}</h2>
+                                <h2 class="menu-category__title">
+                                    {{ $kategori->nama_kategori }}
+                                    @if ($isPaket)
+                                        <span class="badge-paket">Paket Bundling</span>
+                                    @endif
+                                </h2>
                                 <span class="menu-category__count">{{ $subInfo }}</span>
                             </div>
 
@@ -383,6 +414,9 @@
                     <div class="pay-notice" role="note">
                         <strong>Bayar di Kasir (Tunai / QRIS Statis)</strong>
                         Setelah checkout, tunjukkan QR atau kode antrean ke kasir untuk verifikasi pembayaran.
+                        @if ($promoAktifList->isNotEmpty())
+                            <br><span>Punya <strong>Promo Pelajar</strong> atau promo aktif? Tunjukkan kartu pelajar / sebutkan promo ke kasir untuk potongan diskon.</span>
+                        @endif
                     </div>
 
                     <form method="POST" action="{{ route('pelanggan.order.checkout', $meja->kode_qr) }}" class="checkout-form">
@@ -423,7 +457,7 @@
             </aside>
         </main>
 
-        {{-- Bottom Sticky Bar Figma: "Lihat keranjang (3)   Rp44.000" --}}
+        {{-- Bottom Sticky Bar: "Lihat keranjang (3)   Rp44.000" --}}
         <div class="ws-bottom-cart-bar">
             <button type="button" id="btn-open-cart" class="ws-bottom-cart-btn">
                 <span>Lihat keranjang ({{ $totalItems }})</span>
@@ -442,7 +476,7 @@
         const btnEditGuest = document.getElementById('btn-edit-guest');
         const welcomeHint = document.getElementById('welcome-name-hint');
         const storageKey = 'warkop_guest_name_{{ $meja->kode_qr }}';
-        const hasInitialState = @json((bool) $hasInitialState);
+        const hasInitialState = '{{ $hasInitialState ? "1" : "0" }}' === '1';
 
         function syncGuestName(val) {
             const clean = (val || '').trim();
