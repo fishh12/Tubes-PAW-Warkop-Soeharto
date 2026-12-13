@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Promo extends Model
 {
@@ -36,6 +37,24 @@ class Promo extends Model
         'wajib_verifikasi_kasir' => 'boolean',
         'aktif' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Promo $promo) {
+            if (empty($promo->kode_promo)) {
+                $prefix = Str::upper(Str::substr(Str::slug($promo->nama_promo ?? 'PROMO', ''), 0, 8));
+                $prefix = $prefix !== '' ? $prefix : 'PROMO';
+
+                do {
+                    $kode = $prefix . '-' . Str::upper(Str::random(4));
+                } while (self::where('kode_promo', $kode)->exists());
+
+                $promo->kode_promo = $kode;
+            } else {
+                $promo->kode_promo = Str::upper(trim($promo->kode_promo));
+            }
+        });
+    }
 
     public function pesanan(): HasMany
     {
