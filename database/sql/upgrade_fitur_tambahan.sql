@@ -74,20 +74,30 @@ SELECT
     p.no_pesanan,
     p.no_antrean,
     p.cabang_id,
+    c.nama_cabang,
     p.meja_id,
+    m.nomor_meja,
+    m.area AS area_meja,
     p.asal_pesanan,
     p.nama_pelanggan,
     p.status,
+    p.catatan,
     p.promo_id,
+    pr.nama_promo,
     p.diskon_nominal,
+    COALESCE(SUM(dp.jumlah), 0) AS total_porsi,
     COALESCE(SUM(dp.jumlah * dp.harga_satuan), 0.00) AS subtotal_tagihan,
     GREATEST(0.00, COALESCE(SUM(dp.jumlah * dp.harga_satuan), 0.00) - COALESCE(p.diskon_nominal, 0.00)) AS total_tagihan,
     p.waktu_pesan
 FROM pesanan p
+LEFT JOIN cabang c ON c.id = p.cabang_id
+LEFT JOIN meja m ON m.id = p.meja_id
+LEFT JOIN promo pr ON pr.id = p.promo_id
 LEFT JOIN detail_pesanan dp ON dp.pesanan_id = p.id
 GROUP BY
-    p.id, p.no_pesanan, p.no_antrean, p.cabang_id, p.meja_id,
-    p.asal_pesanan, p.nama_pelanggan, p.status, p.promo_id, p.diskon_nominal, p.waktu_pesan;
+    p.id, p.no_pesanan, p.no_antrean, p.cabang_id, c.nama_cabang,
+    p.meja_id, m.nomor_meja, m.area, p.asal_pesanan, p.nama_pelanggan,
+    p.status, p.catatan, p.promo_id, pr.nama_promo, p.diskon_nominal, p.waktu_pesan;
 
 -- 5. Perbarui Trigger trg_pembayaran_before_insert
 DROP TRIGGER IF EXISTS trg_pembayaran_before_insert;
