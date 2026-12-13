@@ -8,6 +8,7 @@ use App\Models\KategoriMenu;
 use App\Models\Meja;
 use App\Models\Menu;
 use App\Models\Pesanan;
+use App\Models\Promo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -42,10 +43,21 @@ class OrderQrController extends Controller
             ->orderBy('urutan')
             ->get();
 
+        $promoAktifList = Promo::where('aktif', true)
+            ->get()
+            ->filter(fn (Promo $p) => $p->isBerlakuSaat(now()))
+            ->values();
+
         $cart = session($this->cartKey($meja->id), []);
         $totalTagihan = collect($cart)->sum(fn ($item) => $item['harga'] * $item['jumlah']);
 
-        return view('pelanggan.order.index', compact('meja', 'kategoriList', 'cart', 'totalTagihan'));
+        return view('pelanggan.order.index', compact(
+            'meja',
+            'kategoriList',
+            'promoAktifList',
+            'cart',
+            'totalTagihan'
+        ));
     }
 
     public function addToCart(Request $request, string $kode_qr)

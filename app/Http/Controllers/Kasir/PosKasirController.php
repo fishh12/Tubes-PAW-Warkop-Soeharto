@@ -10,6 +10,7 @@ use App\Models\Meja;
 use App\Models\Menu;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
+use App\Models\Promo;
 use App\Models\ShiftKasir;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -82,6 +83,11 @@ class PosKasirController extends Controller
             ->orderBy('nomor_meja')
             ->get();
 
+        $promoAktifList = Promo::where('aktif', true)
+            ->get()
+            ->filter(fn (Promo $p) => $p->isBerlakuSaat(now()))
+            ->values();
+
         $cart = session($this->cartKey(), []);
         $totalCart = collect($cart)->sum(fn ($item) => $item['harga'] * $item['jumlah']);
 
@@ -92,6 +98,7 @@ class PosKasirController extends Controller
             'semuaPesananHariIni',
             'kategoriList',
             'mejaList',
+            'promoAktifList',
             'cart',
             'totalCart'
         ));
@@ -363,7 +370,8 @@ class PosKasirController extends Controller
         try {
             DB::statement('CALL sp_batalkan_pesanan(?, ?, ?)', [
                 $pesanan->id,
-                $user->id, $validated['alasan'],
+                $user->id,
+                $validated['alasan'],
             ]);
         } catch (QueryException $e) {
             $pesanError = $e->errorInfo[2] ?? 'Gagal membatalkan pesanan.';

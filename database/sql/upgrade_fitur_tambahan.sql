@@ -80,8 +80,8 @@ SELECT
     p.status,
     p.promo_id,
     p.diskon_nominal,
-    COALESCE(SUM(dp.subtotal), 0.00) AS subtotal_tagihan,
-    GREATEST(0.00, COALESCE(SUM(dp.subtotal), 0.00) - COALESCE(p.diskon_nominal, 0.00)) AS total_tagihan,
+    COALESCE(SUM(dp.jumlah * dp.harga_satuan), 0.00) AS subtotal_tagihan,
+    GREATEST(0.00, COALESCE(SUM(dp.jumlah * dp.harga_satuan), 0.00) - COALESCE(p.diskon_nominal, 0.00)) AS total_tagihan,
     p.waktu_pesan
 FROM pesanan p
 LEFT JOIN detail_pesanan dp ON dp.pesanan_id = p.id
@@ -100,7 +100,7 @@ BEGIN
     DECLARE v_diskon_pesanan DECIMAL(12,2) DEFAULT 0.00;
     DECLARE v_tagihan_valid DECIMAL(12,2) DEFAULT 0.00;
 
-    SELECT COALESCE(SUM(subtotal), 0.00)
+    SELECT COALESCE(SUM(jumlah * harga_satuan), 0.00)
       INTO v_total_detail
       FROM detail_pesanan
      WHERE pesanan_id = NEW.pesanan_id;
